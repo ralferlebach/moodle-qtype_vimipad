@@ -27,6 +27,8 @@ export interface QtypeEnv {
     courseId: string;
     teacher: TestUser;
     student: TestUser;
+    /** Another student of the course, for the question what others can see. */
+    other: TestUser;
 }
 
 /**
@@ -52,6 +54,7 @@ export function readEnv(): QtypeEnv {
             password: need('VIMIQTYPE_TEACHER_PASS'),
             fullname: process.env.VIMIQTYPE_TEACHER_NAME ?? 'Tay Teacher',
         },
+        other: {username: need('VIMIQTYPE_OTHER'), password: need('VIMIQTYPE_OTHER_PASS'), fullname: 'Ola Other'},
         student: {
             username: need('VIMIQTYPE_STUDENT'),
             password: need('VIMIQTYPE_STUDENT_PASS'),
@@ -71,6 +74,9 @@ export async function login(page: import('@playwright/test').Page, baseURL: stri
     const {expect} = await import('@playwright/test');
     for (let attempt = 1; attempt <= 2; attempt++) {
         await page.goto(`${baseURL}/login/index.php`);
+        // The login page's own script empties the password field when it starts, so
+        // typing before it has run submits a blank password.
+        await scriptsReady(page);
         await page.locator('#username').fill(user.username);
         await page.locator('#password').fill(user.password);
         await page.locator('#loginbtn').click();
@@ -81,4 +87,16 @@ export async function login(page: import('@playwright/test').Page, baseURL: stri
             if (attempt === 2) { throw error; }
         }
     }
+}
+
+/**
+ * Wait until Moodle's scripts have started, so that buttons they bind react.
+ *
+ * @param page The Playwright page.
+ */
+export async function scriptsReady(page: import('@playwright/test').Page): Promise<void> {
+    await page.waitForFunction(() => {
+        const pending = (window as unknown as {M?: {util?: {pending_js?: unknown[]}}}).M?.util?.pending_js;
+        return document.readyState === 'complete' && Array.isArray(pending) && pending.length === 0;
+    }, undefined, {timeout: 30_000});
 }

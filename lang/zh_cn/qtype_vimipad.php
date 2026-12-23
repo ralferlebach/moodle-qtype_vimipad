@@ -28,7 +28,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['allowedshapes'] = '允许的节点形状';
-$string['allowedshapes_help'] = '以逗号分隔的可选列表，指定学员可使用的节点形状。留空则允许所选图示配置允许的所有形状。';
+$string['allowedshapes_help'] = '学习者可使用的节点形状。若未进行选择，则允许使用所选图表类型中的所有形状。不属于所选图表类型的形状无法被选中。';
 $string['answer'] = '你的图';
 $string['grading'] = '自动评分';
 $string['invalidmap'] = '提交的图不是此题的有效 ViMi Pad 图。';
@@ -53,7 +53,16 @@ $string['referencemap_help'] = '上传作者解答，作为导出为 JSON 的 Vi
 $string['referencemapincompatible'] = '参考图与所选配置和允许的形状不匹配。请上传匹配的参考图，或将配置改回。';
 $string['referencemapinvalid'] = '上传的文件不是有效的 JSON。请上传导出为 JSON 的 ViMi Pad 图。';
 $string['responsesummary'] = '包含 {$a->nodes} 个节点和 {$a->relations} 个关系的图';
+$string['shape:cloud'] = '系统边界';
+$string['shape:cloudsink'] = '系统边界（汇）';
+$string['shape:delay'] = '延迟';
+$string['shape:diamond'] = '判断';
 $string['shape:ellipse'] = '椭圆';
+$string['shape:parallelogram'] = '输入 / 输出';
+$string['shape:parameter'] = '参数';
 $string['shape:rect'] = '矩形';
 $string['shape:roundrect'] = '圆角矩形';
+$string['shape:stock'] = '存量';
+$string['shape:terminator'] = '开始 / 结束';
+$string['shape:valve'] = '速率（阀）';
 $string['shapesnotinprofile'] = '所选形状中有一个或多个不受所选图示配置支持。';

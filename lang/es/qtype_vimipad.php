@@ -28,7 +28,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['allowedshapes'] = 'Formas de nodo permitidas';
-$string['allowedshapes_help'] = 'Una lista opcional, separada por comas, de las formas de nodo que el estudiante puede usar. Déjalo vacío para permitir todas las formas que permita el perfil de diagrama elegido.';
+$string['allowedshapes_help'] = 'Las formas de nodo que el alumno puede utilizar. Si no se selecciona ninguna opción, se permiten todas las formas del tipo de diagrama elegido. No se pueden seleccionar formas que no pertenezcan al tipo de diagrama elegido.';
 $string['answer'] = 'Tu mapa';
 $string['grading'] = 'Calificación automática';
 $string['invalidmap'] = 'El mapa enviado no es un mapa ViMi Pad válido para esta pregunta.';
@@ -53,7 +53,16 @@ $string['referencemap_help'] = 'Sube una solución del autor como un mapa ViMi P
 $string['referencemapincompatible'] = 'El mapa de referencia no coincide con el perfil elegido ni con las formas permitidas. Sube un mapa de referencia que coincida o vuelve a cambiar el perfil.';
 $string['referencemapinvalid'] = 'El archivo subido no es JSON válido. Sube un mapa ViMi Pad exportado como JSON.';
 $string['responsesummary'] = 'Mapa con {$a->nodes} nodo(s) y {$a->relations} relación(es)';
+$string['shape:cloud'] = 'Límite del sistema';
+$string['shape:cloudsink'] = 'Límite del sistema (sumidero)';
+$string['shape:delay'] = 'Retardo';
+$string['shape:diamond'] = 'Decisión';
 $string['shape:ellipse'] = 'Elipse';
+$string['shape:parallelogram'] = 'Entrada / salida';
+$string['shape:parameter'] = 'Parámetro';
 $string['shape:rect'] = 'Rectángulo';
 $string['shape:roundrect'] = 'Rectángulo redondeado';
+$string['shape:stock'] = 'Stock';
+$string['shape:terminator'] = 'Inicio / fin';
+$string['shape:valve'] = 'Tasa (válvula)';
 $string['shapesnotinprofile'] = 'Una o más formas seleccionadas no son compatibles con el perfil de diagrama elegido.';

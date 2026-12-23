@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['allowedshapes'] = 'Erlaubte Knotenformen';
-$string['allowedshapes_help'] = 'Eine optionale, kommagetrennte Liste von Knotenformen, die die Lernenden verwenden dürfen. Leer lassen, um alle vom gewählten Diagrammprofil erlaubten Formen zuzulassen.';
+$string['allowedshapes_help'] = 'Die Knotenformen, die die Lernenden verwenden dürfen. Wenn Sie keine Auswahl treffen, sind alle Formen des ausgewählten Diagrammtyps zulässig. Formen, die nicht zum ausgewählten Diagrammtyp gehören, können nicht ausgewählt werden.';
 $string['answer'] = 'Deine Map';
 $string['grading'] = 'Automatische Bewertung';
 $string['invalidmap'] = 'Die eingereichte Map ist für diese Frage keine gültige ViMi-Pad-Map.';
@@ -50,7 +50,16 @@ $string['referencemap_help'] = 'Lade eine Musterlösung als ViMi-Pad-Map im JSON
 $string['referencemapincompatible'] = 'Die Musterlösung passt nicht zum gewählten Profil und den erlaubten Formen. Laden Sie eine passende Musterlösung hoch oder setzen Sie das Profil zurück.';
 $string['referencemapinvalid'] = 'Die hochgeladene Datei ist kein gültiges JSON. Bitte lade eine als JSON exportierte ViMi-Pad-Map hoch.';
 $string['responsesummary'] = 'Map mit {$a->nodes} Knoten und {$a->relations} Relation(en)';
+$string['shape:cloud'] = 'Systemgrenze';
+$string['shape:cloudsink'] = 'Systemgrenze (Senke)';
+$string['shape:delay'] = 'Verzögerung';
+$string['shape:diamond'] = 'Entscheidung';
 $string['shape:ellipse'] = 'Ellipse';
+$string['shape:parallelogram'] = 'Eingabe / Ausgabe';
+$string['shape:parameter'] = 'Parameter';
 $string['shape:rect'] = 'Rechteck';
 $string['shape:roundrect'] = 'Abgerundetes Rechteck';
+$string['shape:stock'] = 'Bestand';
+$string['shape:terminator'] = 'Start / Ende';
+$string['shape:valve'] = 'Rate (Ventil)';
 $string['shapesnotinprofile'] = 'Mindestens eine gewählte Form wird vom gewählten Diagrammprofil nicht unterstützt.';

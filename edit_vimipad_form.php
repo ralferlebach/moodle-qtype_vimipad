@@ -178,7 +178,7 @@ class qtype_vimipad_edit_form extends question_edit_form {
     protected static function profile_shapes(?string $profile): array {
         $profiles = $profile !== null
             ? [$profile]
-            : array_keys(\mod_vimipad\profile\profiles::all());
+            : \mod_vimipad\profile\profiles::all();
 
         $shapes = [];
         foreach ($profiles as $key) {

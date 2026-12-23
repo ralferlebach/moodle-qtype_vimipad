@@ -28,7 +28,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['allowedshapes'] = 'Toegestane knoopvormen';
-$string['allowedshapes_help'] = 'Een optionele door komma\'s gescheiden lijst van knoopvormen die de deelnemer mag gebruiken. Laat leeg om elke vorm toe te staan die het gekozen diagramprofiel toelaat.';
+$string['allowedshapes_help'] = 'De knooppuntvormen die de cursist mag gebruiken. Indien u niets selecteert, zijn alle vormen van het gekozen diagramtype toegestaan. Vormen die niet tot het gekozen diagramtype behoren, kunnen niet worden geselecteerd.';
 $string['answer'] = 'Jouw kaart';
 $string['grading'] = 'Automatische beoordeling';
 $string['invalidmap'] = 'De ingediende kaart is geen geldige ViMi Pad-kaart voor deze vraag.';
@@ -53,7 +53,16 @@ $string['referencemap_help'] = 'Upload een auteursoplossing als een naar JSON ge
 $string['referencemapincompatible'] = 'De referentiekaart komt niet overeen met het gekozen profiel en de toegestane vormen. Upload een passende referentiekaart of zet het profiel terug.';
 $string['referencemapinvalid'] = 'Het geuploade bestand is geen geldige JSON. Upload een ViMi Pad-kaart die als JSON is geexporteerd.';
 $string['responsesummary'] = 'Kaart met {$a->nodes} knoop(en) en {$a->relations} relatie(s)';
+$string['shape:cloud'] = 'Systeemgrens';
+$string['shape:cloudsink'] = 'Systeemgrens (put)';
+$string['shape:delay'] = 'Vertraging';
+$string['shape:diamond'] = 'Beslissing';
 $string['shape:ellipse'] = 'Ellips';
+$string['shape:parallelogram'] = 'Invoer / uitvoer';
+$string['shape:parameter'] = 'Parameter';
 $string['shape:rect'] = 'Rechthoek';
 $string['shape:roundrect'] = 'Afgeronde rechthoek';
+$string['shape:stock'] = 'Voorraad';
+$string['shape:terminator'] = 'Start / einde';
+$string['shape:valve'] = 'Snelheid (kraan)';
 $string['shapesnotinprofile'] = 'Een of meer geselecteerde vormen worden niet ondersteund door het gekozen diagramprofiel.';

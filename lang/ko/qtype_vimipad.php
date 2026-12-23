@@ -28,7 +28,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['allowedshapes'] = '허용되는 노드 모양';
-$string['allowedshapes_help'] = '학습자가 사용할 수 있는 노드 모양을 쉼표로 구분한 선택 목록입니다. 비워 두면 선택한 다이어그램 프로필이 허용하는 모든 모양을 사용할 수 있습니다.';
+$string['allowedshapes_help'] = '학습자가 사용할 수 있는 노드 도형입니다. 아무것도 선택하지 않으면, 선택한 다이어그램 유형의 모든 도형을 사용할 수 있습니다. 선택한 다이어그램 유형에 속하지 않는 도형은 선택할 수 없습니다.';
 $string['answer'] = '내 맵';
 $string['grading'] = '자동 채점';
 $string['invalidmap'] = '제출된 맵은 이 문제에 유효한 ViMi Pad 맵이 아닙니다.';
@@ -53,7 +53,16 @@ $string['referencemap_help'] = '작성자의 해답을 JSON으로 내보낸 ViMi
 $string['referencemapincompatible'] = '참조 맵이 선택한 프로필 및 허용된 모양과 일치하지 않습니다. 일치하는 참조 맵을 업로드하거나 프로필을 되돌리세요.';
 $string['referencemapinvalid'] = '업로드한 파일이 유효한 JSON이 아닙니다. JSON으로 내보낸 ViMi Pad 맵을 업로드하세요.';
 $string['responsesummary'] = '노드 {$a->nodes}개와 관계 {$a->relations}개가 있는 맵';
+$string['shape:cloud'] = '시스템 경계';
+$string['shape:cloudsink'] = '시스템 경계(싱크)';
+$string['shape:delay'] = '지연';
+$string['shape:diamond'] = '판단';
 $string['shape:ellipse'] = '타원';
+$string['shape:parallelogram'] = '입력 / 출력';
+$string['shape:parameter'] = '매개변수';
 $string['shape:rect'] = '직사각형';
 $string['shape:roundrect'] = '둥근 직사각형';
+$string['shape:stock'] = '저량';
+$string['shape:terminator'] = '시작 / 끝';
+$string['shape:valve'] = '비율(밸브)';
 $string['shapesnotinprofile'] = '선택한 모양 중 하나 이상이 선택한 다이어그램 프로필에서 지원되지 않습니다.';

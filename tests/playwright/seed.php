@@ -26,6 +26,15 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+// phpcs:disable moodle.Files.MoodleInternal.MoodleInternalGlobalState
+
+// A tool for the command line only. This stands before everything else, so a copy
+// in a site installed from a Git checkout neither runs nor says anything on the web.
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit(1);
+}
+
 define('CLI_SCRIPT', true);
 
 require(__DIR__ . '/../../../../../config.php');
@@ -75,6 +84,7 @@ $course = create_course((object) [
 ]);
 $teacher = qtype_seed_user('vqt_t', 'Tay', 'Teacher', 'Vimi!qt_T1', $course->id, 'editingteacher');
 $student = qtype_seed_user('vqt_s', 'Sam', 'Student', 'Vimi!qt_S1', $course->id, 'student');
+$other = qtype_seed_user('vqt_o', 'Ola', 'Other', 'Vimi!qt_O1', $course->id, 'student');
 $coursecontext = context_course::instance($course->id);
 
 // Put the question in the course's DEFAULT question category. question/edit.php
@@ -139,6 +149,18 @@ quiz_add_quiz_question($question->id, $quiz, 0, 1);
 // be started at all.
 quiz_update_sumgrades($quiz);
 
+// The quiz module builds its review options from form checkboxes that are not
+// there, which leaves every one switched off. Allow everything at all times, or
+// no student could look at a finished attempt.
+$review = ['id' => $quiz->id];
+foreach (
+    ['attempt', 'correctness', 'maxmarks', 'marks', 'specificfeedback', 'generalfeedback', 'rightanswer',
+        'overallfeedback'] as $option
+) {
+    $review['review' . $option] = 0x11110;
+}
+$DB->update_record('quiz', (object) $review);
+
 $quizpath = '/mod/quiz/view.php?id=' . $quizcmid;
 
 echo "export VIMIQTYPE_BASE_URL='{$CFG->wwwroot}'\n";
@@ -148,6 +170,8 @@ echo "export VIMIQTYPE_COURSE_ID='{$course->id}'\n";
 echo "export VIMIQTYPE_TEACHER='{$teacher->username}'\n";
 echo "export VIMIQTYPE_TEACHER_PASS='Vimi!qt_T1'\n";
 echo "export VIMIQTYPE_TEACHER_NAME='Tay Teacher'\n";
+echo "export VIMIQTYPE_OTHER='{$other->username}'\n";
+echo "export VIMIQTYPE_OTHER_PASS='Vimi!qt_O1'\n";
 echo "export VIMIQTYPE_STUDENT='{$student->username}'\n";
 echo "export VIMIQTYPE_STUDENT_PASS='Vimi!qt_S1'\n";
 echo "export VIMIQTYPE_STUDENT_NAME='Sam Student'\n";

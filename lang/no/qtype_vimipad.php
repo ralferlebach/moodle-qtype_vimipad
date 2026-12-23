@@ -28,7 +28,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['allowedshapes'] = 'Tillatte nodeformer';
-$string['allowedshapes_help'] = 'En valgfri kommaseparert liste over nodeformer som deltakeren kan bruke. La stå tom for å tillate alle former som den valgte diagramprofilen tillater.';
+$string['allowedshapes_help'] = 'Nodene elevene kan bruke. Hvis du ikke velger noe, er alle former av den valgte diagramtypen tillatt. Former som ikke tilhører den valgte diagramtypen, kan ikke velges.';
 $string['answer'] = 'Kartet ditt';
 $string['grading'] = 'Automatisk vurdering';
 $string['invalidmap'] = 'Det innsendte kartet er ikke et gyldig ViMi Pad-kart for dette spørsmålet.';
@@ -53,7 +53,16 @@ $string['referencemap_help'] = 'Last opp en forfatterløsning som et ViMi Pad-ka
 $string['referencemapincompatible'] = 'Referansekartet samsvarer ikke med den valgte profilen og de tillatte formene. Last opp et referansekart som passer, eller sett profilen tilbake.';
 $string['referencemapinvalid'] = 'Den opplastede filen er ikke gyldig JSON. Last opp et ViMi Pad-kart eksportert som JSON.';
 $string['responsesummary'] = 'Kart med {$a->nodes} node(r) og {$a->relations} relasjon(er)';
+$string['shape:cloud'] = 'Systemgrense';
+$string['shape:cloudsink'] = 'Systemgrense (sluk)';
+$string['shape:delay'] = 'Forsinkelse';
+$string['shape:diamond'] = 'Beslutning';
 $string['shape:ellipse'] = 'Ellipse';
+$string['shape:parallelogram'] = 'Inndata / utdata';
+$string['shape:parameter'] = 'Parameter';
 $string['shape:rect'] = 'Rektangel';
 $string['shape:roundrect'] = 'Avrundet rektangel';
+$string['shape:stock'] = 'Beholdning';
+$string['shape:terminator'] = 'Start / slutt';
+$string['shape:valve'] = 'Rate (ventil)';
 $string['shapesnotinprofile'] = 'En eller flere valgte former støttes ikke av den valgte diagramprofilen.';

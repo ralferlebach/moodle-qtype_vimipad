@@ -28,7 +28,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['allowedshapes'] = 'Дозволені форми вузлів';
-$string['allowedshapes_help'] = 'Необов’язковий список форм вузлів через кому, які може використовувати студент. Залиште порожнім, щоб дозволити всі форми, які допускає вибраний профіль діаграми.';
+$string['allowedshapes_help'] = 'Фігури вузлів, які може використовувати студент. Якщо нічого не вибрати, дозволяються всі фігури обраного типу діаграми. Фігури, що не належать до обраного типу діаграми, вибрати неможливо.';
 $string['answer'] = 'Ваша карта';
 $string['grading'] = 'Автоматичне оцінювання';
 $string['invalidmap'] = 'Надіслана карта не є дійсною картою ViMi Pad для цього запитання.';
@@ -53,7 +53,16 @@ $string['referencemap_help'] = 'Завантажте авторський роз
 $string['referencemapincompatible'] = 'Еталонна карта не відповідає вибраному профілю та дозволеним формам. Завантажте відповідну еталонну карту або поверніть профіль.';
 $string['referencemapinvalid'] = 'Завантажений файл не є дійсним JSON. Будь ласка, завантажте карту ViMi Pad, експортовану як JSON.';
 $string['responsesummary'] = 'Карта з {$a->nodes} вузол(ами) та {$a->relations} зв’язк(ами)';
+$string['shape:cloud'] = 'Межа системи';
+$string['shape:cloudsink'] = 'Межа системи (стік)';
+$string['shape:delay'] = 'Затримка';
+$string['shape:diamond'] = 'Рішення';
 $string['shape:ellipse'] = 'Еліпс';
+$string['shape:parallelogram'] = 'Введення / виведення';
+$string['shape:parameter'] = 'Параметр';
 $string['shape:rect'] = 'Прямокутник';
 $string['shape:roundrect'] = 'Заокруглений прямокутник';
+$string['shape:stock'] = 'Запас';
+$string['shape:terminator'] = 'Початок / кінець';
+$string['shape:valve'] = 'Темп (клапан)';
 $string['shapesnotinprofile'] = 'Одна або кілька вибраних форм не підтримуються вибраним профілем діаграми.';
