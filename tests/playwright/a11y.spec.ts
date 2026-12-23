@@ -107,7 +107,16 @@ test.describe('qtype_vimipad - accessibility', () => {
         const label = 'Zoomed ' + Date.now().toString(36);
         await addByKeyboard(page, label);
         await expect(page.locator('.vimipad-canvas-node', {hasText: label})).toBeAttached();
-        const wider = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-        expect(wider).toBeLessThanOrEqual(0);
+        // The quiz page around it may be wider than the window on its own (Moodle
+        // 5.3 is, by 4 pixels), so the page is measured with and without the map.
+        const added = await page.locator(REGION).first().evaluate((region: HTMLElement) => {
+            const width = () => document.documentElement.scrollWidth;
+            const withmap = width();
+            region.style.display = 'none';
+            const without = width();
+            region.style.display = '';
+            return withmap - without;
+        });
+        expect(added).toBe(0);
     });
 });

@@ -26,6 +26,9 @@ The seed prints `VIMIQTYPE_*` environment variables that `support/env.ts` reads.
 `VIMIQTYPE_BASE_URL` defaults to `http://localhost:8000`; override it if your
 site lives elsewhere.
 
+From Moodle 5.0 on, the question bank stays closed until the tasks of a fresh
+installation have run: `php admin/cli/adhoc_task.php --execute`.
+
 ## Not distributed
 
 `tests/playwright` is `export-ignore` in `.gitattributes`, so it never ships

@@ -28,7 +28,7 @@ test.describe('qtype_vimipad - Teacher stories', () => {
     // T1: the seeded question shows in the course question bank.
     test('T1 - a ViMi Pad question appears in the question bank', async ({page}) => {
         await login(page, env.baseURL, env.teacher);
-        await page.goto(`${env.baseURL}/question/edit.php?courseid=${env.courseId}&lang=en`);
+        await page.goto(`${env.baseURL}${env.bankPath}&lang=en`);
         await expect(page.getByText('States of water').first()).toBeVisible({timeout: 20_000});
     });
 
@@ -43,7 +43,7 @@ test.describe('qtype_vimipad - Teacher stories', () => {
     // T3: a teacher writes a question through the form and finds its settings again.
     test('T3 - a question created through the form keeps its settings', async ({page}) => {
         await login(page, env.baseURL, env.teacher);
-        await page.goto(`${env.baseURL}/question/edit.php?courseid=${env.courseId}&lang=en`);
+        await page.goto(`${env.baseURL}${env.bankPath}&lang=en`);
         await scriptsReady(page);
         const name = 'Made by hand ' + Date.now();
         await page.getByRole('button', {name: /Create a new question/}).click();
@@ -64,6 +64,7 @@ test.describe('qtype_vimipad - Teacher stories', () => {
         await page.locator('#id_submitbutton').click();
 
         await expect(page.getByText(name).first()).toBeVisible({timeout: 20_000});
+        await scriptsReady(page);
         const row = page.getByRole('row', {name: new RegExp(name)});
         await row.getByRole('button', {name: 'Edit'}).first().click();
         await page.getByRole('menuitem', {name: 'Edit question'}).click();
@@ -133,8 +134,9 @@ test.describe('qtype_vimipad - drawing an answer', () => {
         const target = page.locator('.vimipad-canvas-node', {hasText: label}).first();
         await expect(target).toBeVisible();
 
+        // Hovering waits until the page has stopped scrolling and the concept is under the pointer.
+        await target.hover();
         const before = (await target.boundingBox())!;
-        await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
         await page.mouse.down();
         await page.mouse.move(before.x + before.width / 2 + 160, before.y + before.height / 2 + 60, {steps: 12});
         await page.mouse.up();

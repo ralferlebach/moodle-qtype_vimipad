@@ -6,6 +6,21 @@ incremental release numbers.
 
 
 
+## 1.1.0-dev, build 2026122301
+
+### Build and tests
+- Coverage counts lines and branches, separately for PHP and JavaScript, and shows
+  the changed lines on their own. A missing report, one from another commit, or one
+  that leaves out a file of the plugin stops the pipeline. The floors in
+  .github/coverage.json warn until the maintainer confirms them.
+- PHPCompatibility for PHP 8.2 to 8.4, and Semgrep with own rules for the ways data
+  enters and leaves a Moodle plugin. Both are tried on examples first.
+- The browser stories run on development as well, on Moodle 4.5 and 5.3.
+- A release also needs the security workflow and the browser stories of both
+  Moodle versions. A skipped PHP unit test fails the run.
+- Tests for the question page, the editing form and saving. Load test of whole
+  attempts up to the mark: tests/load/attempts.php.
+
 ## 1.1.0-dev, build 2026122300
 
 ### Fixed

@@ -23,8 +23,8 @@ export interface QtypeEnv {
     quizPath: string;
     /** The quiz course module id, for startattempt. */
     quizCmid: string;
-    /** The course id, for the question bank. */
-    courseId: string;
+    /** The question bank of the course. */
+    bankPath: string;
     teacher: TestUser;
     student: TestUser;
     /** Another student of the course, for the question what others can see. */
@@ -48,7 +48,7 @@ export function readEnv(): QtypeEnv {
         baseURL: process.env.VIMIQTYPE_BASE_URL ?? 'http://localhost:8000',
         quizPath: need('VIMIQTYPE_QUIZ_PATH'),
         quizCmid: need('VIMIQTYPE_QUIZ_CMID'),
-        courseId: need('VIMIQTYPE_COURSE_ID'),
+        bankPath: need('VIMIQTYPE_BANK_PATH'),
         teacher: {
             username: need('VIMIQTYPE_TEACHER'),
             password: need('VIMIQTYPE_TEACHER_PASS'),
