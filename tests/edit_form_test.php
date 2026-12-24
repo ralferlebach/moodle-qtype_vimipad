@@ -64,4 +64,18 @@ final class edit_form_test extends \advanced_testcase {
         $this->assertSame(['rect'], $this->call('normalise_shapes', [['rect', 'diamond'], 'conceptmap']));
         $this->assertSame(['rect', 'diamond'], $this->call('normalise_shapes', [['rect', 'diamond'], 'flow']));
     }
+
+    /**
+     * A selection stored as text, one that is no selection and a profile that is not
+     * there are all read without an error.
+     */
+    public function test_selections_of_any_kind(): void {
+        $this->assertSame(['rect', 'ellipse'], $this->call('normalise_shapes', [' rect, ellipse ,,made-up', null]));
+        $this->assertSame([], $this->call('normalise_shapes', [null, null]));
+        $this->assertSame([], $this->call('normalise_shapes', [['rect'], 'no such profile']));
+        $this->assertSame([], $this->call('profile_shapes', ['no such profile']));
+        $this->resetAfterTest();
+        $this->assertNull($this->call('stored_reference', [999999]));
+        $this->assertNull($this->call('reference_error', [['id' => 999999], 'conceptmap', []]));
+    }
 }

@@ -43,12 +43,6 @@ parameters:
 			path: ../../questiontype.php
 
 		-
-			message: '#^Call to an undefined method question_definition\:\:get_validation_error\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: ../../renderer.php
-
-		-
 			message: '#^Parameter \#2 \$contents of static method core\\output\\html_writer\:\:tag\(\) expects string, the given\.$#'
 			identifier: argument.type
 			count: 1

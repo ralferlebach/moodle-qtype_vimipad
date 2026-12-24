@@ -238,4 +238,28 @@ final class questiontype_test extends \advanced_testcase {
 
         $this->assertSame($json, \qtype_vimipad::reference_from_draft($draftid));
     }
+
+    /**
+     * No answer is worth nothing, and an answer has no files that somebody could ask for.
+     *
+     * @return void
+     */
+    public function test_nothing_given(): void {
+        $question = new \qtype_vimipad_question();
+        $question->minnodes = $question->minrelations = 1;
+        [$fraction, $state] = $question->grade_response([]);
+        $this->assertEquals([0, \question_state::$gradedwrong], [$fraction, $state]);
+        $this->assertFalse($question->check_file_access(null, null, 'question', 'response_answer', [1, 'x.txt'], false));
+    }
+
+    /**
+     * There is nothing to upgrade from so far.
+     *
+     * @return void
+     */
+    public function test_upgrade(): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/question/type/vimipad/db/upgrade.php');
+        $this->assertTrue(xmldb_qtype_vimipad_upgrade(0));
+    }
 }
