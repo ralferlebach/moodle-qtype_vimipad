@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component    = 'qtype_vimipad';
-$plugin->version      = 2026122301;
+$plugin->version      = 2026122400;
 $plugin->requires     = 2024100700;   // Moodle 4.5.0 — hard minimum, mirrors mod_vimipad.
 $plugin->supported    = [405, 503];   // Tested on Moodle 4.5-5.3.
 $plugin->maturity     = MATURITY_ALPHA;
@@ -38,5 +38,5 @@ $plugin->release      = '1.1.0-dev';
 // dependency is therefore declared, at the build that introduced the public
 // map-value API this question type validates responses and reference maps with.
 $plugin->dependencies = [
-    'mod_vimipad' => 2026122301,
+    'mod_vimipad' => 2026122400,
 ];

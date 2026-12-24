@@ -6,6 +6,23 @@ incremental release numbers.
 
 
 
+## 1.1.0-dev, build 2026122400
+
+### Changed
+- A model solution without relations is met in full by the same concepts. Until now
+  an identical answer got 40 %. Needs mod_vimipad 2026122400. Attempts that were
+  already graded change only when they are regraded.
+
+### Fixed
+- Answers in Cyrillic, Greek, Arabic, Chinese, Japanese and Korean are compared by
+  their letters. See the changelog of mod_vimipad.
+
+### Build and tests
+- The pipelines wait up to ten minutes for a branch of mod_vimipad that is behind,
+  and then say which build is missing. Every job of a run uses the same commit.
+- Coverage has separate figures for the code that decides about access and stored
+  data.
+
 ## 1.1.0-dev, build 2026122301
 
 ### Build and tests

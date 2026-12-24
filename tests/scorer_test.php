@@ -136,4 +136,19 @@ final class scorer_test extends \advanced_testcase {
         $this->assertSame(0, $empty['nodes']);
         $this->assertSame(0, $empty['relations']);
     }
+
+    /**
+     * A model solution without relations is met in full by the same concepts.
+     *
+     * @return void
+     */
+    public function test_model_solution_without_relations(): void {
+        $solution = $this->map(['Plant', 'Oxygen']);
+        $this->assertEqualsWithDelta(1.0, scorer::score($solution, $solution, 0, 0), 0.0001);
+        $related = $this->map(['Plant', 'Oxygen'], [['Plant', 'produces', 'Oxygen']]);
+        $this->assertEqualsWithDelta(1.0, scorer::score($related, $solution, 0, 0), 0.0001);
+        $this->assertSame(0.0, scorer::score($this->map(['Stone']), $solution, 0, 0));
+        // With relations in the solution they are needed as before.
+        $this->assertEqualsWithDelta(0.4, scorer::score($solution, $related, 0, 0), 0.0001);
+    }
 }

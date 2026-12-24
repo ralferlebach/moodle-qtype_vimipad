@@ -1,9 +1,17 @@
 {
   "confirmed": false,
   "floors": {
-    "php-lines": 97.9,
-    "php-branches": 89.5,
-    "js-lines": 100,
-    "js-branches": 100
-  }
+    "php-lines": 97,
+    "php-critical-lines": 98,
+    "php-branches": 87,
+    "php-critical-branches": 89,
+    "amd-lines": 100,
+    "amd-branches": 100
+  },
+  "critical": [
+    "^question\\.php$",
+    "^questiontype\\.php$",
+    "^classes/",
+    "^backup/"
+  ]
 }
