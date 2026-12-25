@@ -40,6 +40,9 @@ final class question_page_test extends \qbehaviour_walkthrough_test_base {
     /** @var \stdClass The category of the last form. */
     private \stdClass $category;
 
+    /** @var string What the last import has printed. */
+    private string $output = '';
+
     /**
      * A map with some concepts in a row.
      *
@@ -160,7 +163,12 @@ final class question_page_test extends \qbehaviour_walkthrough_test_base {
         $this->assertSame(['allowedshapes'], $errors(['allowedshapes' => ['rect', 'diamond']]));
         $this->assertSame([], $errors(['referencemapfile' => $this->draft($this->map(2))]));
         $this->assertSame(['referencemapfile'], $errors(['referencemapfile' => $this->draft($this->map(2, 'x', 'mindmap'))]));
-        $this->assertSame(['referencemapfile'], $errors(['referencemapfile' => $this->draft('no map')]));
+        foreach (['no map', '', '  ', str_pad($this->map(2), \mod_vimipad\api\value::MAX_BYTES + 1)] as $content) {
+            $this->assertSame(['referencemapfile'], $errors(['referencemapfile' => $this->draft($content)]));
+        }
+        $this->assertSame([], $errors(['referencemapfile' => file_get_unused_draft_itemid()]));
+        $this->assertSame(['profile'], $errors(['profile' => 'gone']));
+        $this->assertSame(['allowedshapes'], $errors(['allowedshapes' => ['made-up']]));
     }
 
     /**
@@ -189,13 +197,31 @@ final class question_page_test extends \qbehaviour_walkthrough_test_base {
                 (int) $options->minrelations]
         );
 
-        // Without a new file, and with one that is too large, the reference stays.
-        foreach ([null, $this->draft($this->map(3) . str_repeat(' ', \mod_vimipad\api\value::MAX_BYTES))] as $file) {
+        // Without a new file the reference stays.
+        foreach ([null, 0, file_get_unused_draft_itemid()] as $file) {
             $type->save_question_options((object) [
                 'id' => $question->id, 'context' => $context, 'profile' => 'conceptmap', 'referencemapfile' => $file,
             ]);
             $this->assertSame($this->map(2), $stored($question->id)->referencemap);
             $this->assertSame('', (string) $stored($question->id)->allowedshapes);
+        }
+
+        // What does not fit is refused as a whole.
+        $good = ['id' => $question->id, 'context' => $context, 'profile' => 'conceptmap', 'minnodes' => 9];
+        foreach (
+            [
+                'unknownprofile' => ['profile' => 'gone'],
+                'shapesnotinprofile' => ['allowedshapes' => ['rect', 'made-up']],
+                'referencemapincompatible' => ['profile' => 'mindmap'],
+                'referencemapinvalid' => ['referencemapfile' => $this->draft(
+                    str_pad($this->map(3), \mod_vimipad\api\value::MAX_BYTES + 1)
+                )],
+            ] as $error => $change
+        ) {
+            $before = $DB->get_records('qtype_vimipad_options');
+            $result = $type->save_question_options((object) ($change + $good));
+            $this->assertSame(get_string($error, 'qtype_vimipad'), $result->error);
+            $this->assertEquals($before, $DB->get_records('qtype_vimipad_options'), $error);
         }
 
         $data = ['id' => $question->id, 'category' => '1,1', 'name' => 'x', 'questiontext' => ['text' => 'x'],
@@ -229,8 +255,7 @@ final class question_page_test extends \qbehaviour_walkthrough_test_base {
         $type = \question_bank::get_qtype('vimipad');
         $this->assertSame([], $type->get_possible_responses(\question_bank::load_question_data($question->id)));
         $this->assertEquals(0, $type->get_random_guess_score(null));
-        $this->assertNull(\qtype_vimipad::reference_from_draft(0));
-        $this->assertNull(\qtype_vimipad::reference_from_draft(987654));
+        $this->assertSame('', \qtype_vimipad::reference_to_store(987654, ''));
     }
 
     /**
@@ -255,5 +280,164 @@ final class question_page_test extends \qbehaviour_walkthrough_test_base {
         // The first one fills the caches of Moodle.
         $this->assertSame($cost[1], $cost[2]);
         $this->assertLessThanOrEqual(5, $cost[2]);
+    }
+
+    /**
+     * Save a question as the page does: as it was, but for some fields.
+     *
+     * @param int $id The question to change.
+     * @param array $changes The fields that differ.
+     * @param bool $copy Whether to save it as another question.
+     * @return \stdClass The options of the new question.
+     */
+    private function save(int $id, array $changes = [], bool $copy = false): \stdClass {
+        global $DB;
+        $question = \question_bank::load_question_data($id);
+        $sent = (object) ($changes + [
+            'id' => $id, 'category' => $question->category . ',' . $question->contextid, 'name' => 'Changed',
+            'questiontext' => ['text' => 'x', 'format' => FORMAT_HTML],
+            'generalfeedback' => ['text' => '', 'format' => FORMAT_HTML], 'defaultmark' => 1,
+            'profile' => $question->options->profile, 'allowedshapes' => explode(',', (string) $question->options->allowedshapes),
+            'referencemapfile' => file_get_unused_draft_itemid(), 'minnodes' => 1, 'minrelations' => 0,
+        ]);
+        if ($copy) {
+            $question->id = 0;
+        }
+        $saved = \question_bank::get_qtype('vimipad')->save_question($question, $sent);
+        return $DB->get_record('qtype_vimipad_options', ['questionid' => $saved->id], '*', MUST_EXIST);
+    }
+
+    /**
+     * Every edit makes a new version. It keeps the reference map of the one it was made
+     * from, and so does a copy. The older versions stay as they are.
+     */
+    public function test_a_new_version_keeps_the_reference(): void {
+        global $DB;
+        $this->form();
+        $first = (int) $this->getDataGenerator()->get_plugin_generator('core_question')
+            ->create_question('vimipad', null, ['category' => $this->category->id])->id;
+        $second = $this->save($first, ['referencemapfile' => $this->draft($this->map(2))]);
+        $this->assertSame($this->map(2), $second->referencemap);
+        $third = $this->save((int) $second->questionid);
+        $this->assertNotEquals($second->questionid, $third->questionid);
+        $this->assertSame($this->map(2), $third->referencemap);
+        $copy = $this->save((int) $third->questionid, [], true);
+        $this->assertSame($this->map(2), $copy->referencemap);
+        $fourth = $this->save((int) $third->questionid, ['referencemapfile' => $this->draft($this->map(3))]);
+        $this->assertSame($this->map(3), $fourth->referencemap);
+        $this->assertSame('', $this->save($first)->referencemap);
+        foreach ([[$first, ''], [$second->questionid, $this->map(2)], [$third->questionid, $this->map(2)]] as [$id, $map]) {
+            $this->assertSame($map, (string) $DB->get_field('qtype_vimipad_options', 'referencemap', ['questionid' => $id]));
+        }
+        $this->assertSame(4, (int) $DB->get_field('question_versions', 'version', ['questionid' => $fourth->questionid]));
+    }
+
+    /**
+     * A question that does not fit together is not saved, not even in part.
+     */
+    public function test_a_refused_question_leaves_nothing(): void {
+        global $DB;
+        $this->form();
+        $this->preventResetByRollback();
+        $id = (int) $this->getDataGenerator()->get_plugin_generator('core_question')
+            ->create_question('vimipad', null, ['category' => $this->category->id])->id;
+        $id = (int) $this->save($id, ['referencemapfile' => $this->draft($this->map(2))])->questionid;
+        $stored = function () use ($DB): array {
+            $state = [];
+            foreach (['question', 'question_versions', 'question_bank_entries', 'qtype_vimipad_options'] as $table) {
+                $state[$table] = $DB->get_records($table);
+            }
+            return $state;
+        };
+        $before = $stored();
+        foreach (
+            [
+                'unknownprofile' => ['profile' => 'gone'],
+                'shapesnotinprofile' => ['allowedshapes' => ['diamond']],
+                'referencemapincompatible' => ['profile' => 'mindmap'],
+                'referencemapinvalid' => ['referencemapfile' => $this->draft('{"nodes":[{}]}')],
+            ] as $error => $changes
+        ) {
+            foreach ([false, true] as $copy) {
+                try {
+                    $this->save($id, $changes, $copy);
+                    $this->fail($error);
+                } catch (\moodle_exception $e) {
+                    $this->assertStringContainsString(get_string($error, 'qtype_vimipad'), $e->getMessage());
+                    // The page ends here, and Moodle undoes what was going on.
+                    abort_all_db_transactions();
+                }
+                $this->assertEquals($before, $stored(), $error);
+            }
+        }
+    }
+
+    /**
+     * Moodle XML brings a question back complete. One that does not fit together is
+     * refused with a message, and nothing of it is stored.
+     */
+    public function test_import(): void {
+        global $CFG, $DB;
+        require_once($CFG->dirroot . '/question/format/xml/format.php');
+        $this->form();
+        $this->preventResetByRollback();
+        $id = (int) $this->getDataGenerator()->get_plugin_generator('core_question')
+            ->create_question('vimipad', null, ['category' => $this->category->id])->id;
+        $saved = $this->save($id, ['referencemapfile' => $this->draft($this->map(2, 'Rain & <b>'))]);
+        $export = new \qformat_xml();
+        $xml = '<?xml version="1.0" encoding="UTF-8"?><quiz>'
+            . $export->writequestion(\question_bank::load_question_data($saved->questionid)) . '</quiz>';
+        $this->assertStringContainsString('<referencemap>', $xml);
+
+        $import = function (string $xml): bool {
+            $file = make_request_directory() . '/questions.xml';
+            file_put_contents($file, $xml);
+            $format = new \qformat_xml();
+            $format->setCategory($this->category);
+            $format->setContexts([\context::instance_by_id($this->category->contextid)]);
+            $format->setCourse(get_course($this->category_course()));
+            $format->setFilename($file);
+            $format->setRealfilename('questions.xml');
+            $format->setMatchgrades('error');
+            $format->setCatfromfile(false);
+            $format->setContextfromfile(false);
+            $format->setStoponerror(true);
+            ob_start();
+            $done = $format->importpreprocess() && $format->importprocess() && $format->importpostprocess();
+            $this->output = ob_get_clean();
+            return $done;
+        };
+        $this->assertTrue($import($xml));
+        $all = $DB->get_records('qtype_vimipad_options', null, 'id DESC', '*', 0, 1);
+        $new = reset($all);
+        $this->assertNotEquals($saved->questionid, $new->questionid);
+        unset($new->id, $new->questionid, $saved->id, $saved->questionid);
+        $this->assertEquals($saved, $new);
+
+        $count = fn(): array => [$DB->count_records('question'), $DB->count_records('qtype_vimipad_options')];
+        $before = $count();
+        foreach (
+            [
+                'unknownprofile' => ['<profile>conceptmap', '<profile>gone'],
+                'referencemapincompatible' => ['<profile>conceptmap', '<profile>mindmap'],
+                'referencemapinvalid' => ['"nodes"', '"knots"'],
+                'shapesnotinprofile' => ['<allowedshapes>', '<allowedshapes>made-up'],
+            ] as $error => [$from, $to]
+        ) {
+            $this->assertStringContainsString($from, htmlspecialchars_decode($xml), $error);
+            $broken = str_replace([$from, htmlspecialchars($from)], [$to, htmlspecialchars($to)], $xml);
+            $this->assertFalse($import($broken), $error);
+            $this->assertStringContainsString(get_string($error, 'qtype_vimipad'), $this->output);
+            $this->assertSame($before, $count(), $error);
+        }
+    }
+
+    /**
+     * The course of the category in use.
+     *
+     * @return int
+     */
+    private function category_course(): int {
+        return (int) \context::instance_by_id($this->category->contextid)->get_course_context()->instanceid;
     }
 }

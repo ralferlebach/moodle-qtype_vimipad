@@ -6,6 +6,27 @@ incremental release numbers.
 
 
 
+## 1.1.0-dev, build 2026122402
+
+### Changed
+- Profile, shapes and reference map are checked whenever a question is saved, by the form,
+  by an import or by other code. What does not fit is refused with a message, and nothing
+  of the question is stored. A backup is restored as it is, with a note in the log.
+- An answer that does not count gets no score, instead of one that looks like a result. If
+  the reference map cannot be used, a teacher has to grade. Attempts that were already
+  graded change only when they are regraded.
+
+### Fixed
+- Editing or duplicating a question without a new file lost the reference map, and answers
+  were then graded without it. Questions that have lost it need the file again.
+- An import from Moodle XML lost the reference map.
+- Pictures in the question text and in the general feedback were not shown.
+
+### Build and tests
+- A coverage figure that has a floor and is missing, or that has nothing to count, now fails
+  the check, and so does code without a floor. Exceptions need a written reason.
+- After each measurement the pipeline checks that every test file has run.
+
 ## 1.1.0-dev, build 2026122401
 
 ### Fixed

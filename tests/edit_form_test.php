@@ -57,25 +57,26 @@ final class edit_form_test extends \advanced_testcase {
     }
 
     /**
-     * A selection survives as it is, and shapes foreign to the profile drop out.
-     */
-    public function test_selection_is_limited_to_the_profile(): void {
-        $this->assertSame(['rect', 'diamond'], $this->call('normalise_shapes', [['rect', 'diamond', 'rect', 'made-up'], null]));
-        $this->assertSame(['rect'], $this->call('normalise_shapes', [['rect', 'diamond'], 'conceptmap']));
-        $this->assertSame(['rect', 'diamond'], $this->call('normalise_shapes', [['rect', 'diamond'], 'flow']));
-    }
-
-    /**
-     * A selection stored as text, one that is no selection and a profile that is not
-     * there are all read without an error.
+     * A selection stays as it is, whatever way it comes, and shapes foreign to the profile
+     * are named instead of dropped.
      */
     public function test_selections_of_any_kind(): void {
-        $this->assertSame(['rect', 'ellipse'], $this->call('normalise_shapes', [' rect, ellipse ,,made-up', null]));
-        $this->assertSame([], $this->call('normalise_shapes', [null, null]));
-        $this->assertSame([], $this->call('normalise_shapes', [['rect'], 'no such profile']));
-        $this->assertSame([], $this->call('profile_shapes', ['no such profile']));
+        $list = \qtype_vimipad::shape_list(...);
+        $this->assertSame(['rect', 'diamond', 'made-up'], $list(['rect', 'diamond', 'rect', 'made-up']));
+        $this->assertSame(['rect', 'ellipse', 'made-up'], $list(' rect, ellipse ,,made-up'));
+        $this->assertSame([], $list(null));
+        $this->assertSame([], \qtype_vimipad::profile_shapes('no such profile'));
+
+        $problem = \qtype_vimipad::problem(...);
+        $this->assertNull($problem('conceptmap', [], ''));
+        $this->assertNull($problem('conceptmap', ['rect'], ''));
+        $this->assertNull($problem('flow', ['rect', 'diamond'], ''));
+        $this->assertSame('shapesnotinprofile', $problem('conceptmap', ['rect', 'diamond'], ''));
+        $this->assertSame('shapesnotinprofile', $problem('flow', ['made-up'], ''));
+        $this->assertSame('unknownprofile', $problem('no such profile', [], ''));
         $this->resetAfterTest();
-        $this->assertNull($this->call('stored_reference', [999999]));
-        $this->assertNull($this->call('reference_error', [['id' => 999999], 'conceptmap', []]));
+        $this->assertSame('', \qtype_vimipad::stored_reference(999999));
+        $this->assertSame('', \qtype_vimipad::reference_to_store(0, ''));
+        $this->assertSame('x', \qtype_vimipad::reference_to_store(0, ' x '));
     }
 }

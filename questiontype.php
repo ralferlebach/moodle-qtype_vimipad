@@ -98,75 +98,164 @@ class qtype_vimipad extends question_type {
     }
 
     /**
-     * Save the per-question options, applying safe defaults.
+     * Save a question.
      *
-     * @param object $formdata Submitted edit-form data.
-     * @return object|null
+     * Moodle makes a new question of every edit and of every copy. The form does not
+     * send the stored reference map along, so remember which question it came from.
+     *
+     * @param object $question The question before the change.
+     * @param object $form The submitted form data.
+     * @return object The saved question.
+     */
+    public function save_question($question, $form) {
+        $form->referencesource = (int) ($form->id ?? 0) ?: (int) ($question->id ?? 0);
+        return parent::save_question($question, $form);
+    }
+
+    /**
+     * Save the per-question options, if they fit together.
+     *
+     * The form has checked them, but it is not the only way here: an import comes as
+     * well, and so does any other code. What does not fit is refused, never replaced by
+     * something else in silence. Moodle then undoes everything about the question.
+     *
+     * @param object $formdata Submitted edit-form data, or an imported question.
+     * @return object|null With the text of an error in "error" if nothing was saved.
      */
     public function save_question_options($formdata) {
-        global $DB;
-        if (empty($formdata->profile)) {
-            $formdata->profile = 'conceptmap';
-        }
+        $formdata->profile = trim((string) ($formdata->profile ?? '')) ?: 'conceptmap';
         // The form posts a multiselect; the option column stores a plain list.
-        if (!isset($formdata->allowedshapes)) {
-            $formdata->allowedshapes = '';
-        } else if (is_array($formdata->allowedshapes)) {
-            $formdata->allowedshapes = implode(',', array_map('strval', $formdata->allowedshapes));
+        $shapes = self::shape_list($formdata->allowedshapes ?? '');
+        $reference = self::reference_to_store(
+            (int) ($formdata->referencemapfile ?? 0),
+            // An import has the map in the data, and an edit keeps the one that is stored.
+            (string) ($formdata->referencemap ?? self::stored_reference(
+                (int) ($formdata->referencesource ?? 0) ?: (int) ($formdata->id ?? 0)
+            ))
+        );
+        $problem = self::problem($formdata->profile, $shapes, $reference);
+        if ($problem !== null) {
+            return (object) ['error' => get_string($problem, 'qtype_vimipad')];
         }
-        // Preserve any stored reference map so an edit without a new upload keeps it.
-        $existing = '';
-        if (!empty($formdata->id)) {
-            $existing = (string)$DB->get_field(
-                'qtype_vimipad_options',
-                'referencemap',
-                ['questionid' => $formdata->id]
-            );
-        }
-        $formdata->referencemap = $existing;
-        // A freshly uploaded ViMi Pad JSON export replaces the stored reference map.
-        if (!empty($formdata->referencemapfile)) {
-            $uploaded = self::reference_from_draft((int)$formdata->referencemapfile);
-            if ($uploaded !== null && trim($uploaded) !== '') {
-                $formdata->referencemap = $uploaded;
-            }
-        }
+        $formdata->allowedshapes = implode(',', $shapes);
+        $formdata->referencemap = $reference;
         $formdata->minnodes = max(0, (int)($formdata->minnodes ?? 0));
         $formdata->minrelations = max(0, (int)($formdata->minrelations ?? 0));
         return parent::save_question_options($formdata);
     }
 
     /**
-     * Read the content of a JSON file uploaded via the reference-map filepicker.
+     * Read a question from Moodle XML.
      *
-     * @param int $draftitemid The draft area item id produced by the filepicker.
-     * @return string|null The uploaded file content, or null when nothing was uploaded.
+     * @param array $data The parsed element.
+     * @param object|false $question Not used.
+     * @param qformat_xml $format The format.
+     * @param mixed $extra Not used.
+     * @return object|false The question, or false if it is of another type.
      */
-    public static function reference_from_draft(int $draftitemid): ?string {
-        global $USER;
-        if (empty($draftitemid)) {
+    public function import_from_xml($data, $question, qformat_xml $format, $extra = null) {
+        // Moodle expects answers in every question that has a table for its options.
+        $data['#']['answer'] ??= [];
+        return parent::import_from_xml($data, $question, $format, $extra);
+    }
+
+    /**
+     * What is wrong with a combination of options.
+     *
+     * The reference map is what answers are scored against, so it has to satisfy the
+     * same policy as they do.
+     *
+     * @param string $profile The diagram profile.
+     * @param string[] $shapes The allowed shapes, or none for all of the profile.
+     * @param string|null $reference The reference map, '' for none, or null if it cannot be used.
+     * @return string|null The name of a string that says so, or null if they fit.
+     */
+    public static function problem(string $profile, array $shapes, ?string $reference): ?string {
+        if (!\mod_vimipad\profile\profiles::exists($profile)) {
+            return 'unknownprofile';
+        }
+        if (array_diff($shapes, self::profile_shapes($profile)) !== []) {
+            return 'shapesnotinprofile';
+        }
+        if ($reference === '') {
             return null;
         }
-        $usercontext = context_user::instance($USER->id);
-        $fs = get_file_storage();
-        $files = $fs->get_area_files(
-            $usercontext->id,
+        if ($reference === null || !\mod_vimipad\api\value::is_valid($reference)) {
+            return 'referencemapinvalid';
+        }
+        return \mod_vimipad\api\value::is_valid($reference, $profile, $shapes) ? null : 'referencemapincompatible';
+    }
+
+    /**
+     * The shapes a profile supports, or those of all profiles together.
+     *
+     * @param string|null $profile The profile, or null for all.
+     * @return string[] The shapes.
+     */
+    public static function profile_shapes(?string $profile): array {
+        $shapes = [];
+        foreach ($profile !== null ? [$profile] : \mod_vimipad\profile\profiles::all() as $key) {
+            if (\mod_vimipad\profile\profiles::exists($key)) {
+                $shapes += array_flip(\mod_vimipad\profile\profiles::form_config($key)['allowedshapes'] ?? []);
+            }
+        }
+        return array_keys($shapes);
+    }
+
+    /**
+     * A selection of shapes as a list without doubles.
+     *
+     * @param string|string[] $shapes What the form sends or the table stores.
+     * @return string[] The shapes, whether they exist or not.
+     */
+    public static function shape_list($shapes): array {
+        $shapes = array_map(
+            static fn($shape): string => trim((string) $shape),
+            is_array($shapes) ? $shapes : explode(',', (string) $shapes)
+        );
+        return array_values(array_unique(array_filter($shapes, static fn(string $shape): bool => $shape !== '')));
+    }
+
+    /**
+     * The reference map that a form is about to store.
+     *
+     * @param int $draftitemid The draft area of the file picker, or 0.
+     * @param string $stored The reference map so far.
+     * @return string|null The map, '' for none, or null if there is a file that holds none.
+     */
+    public static function reference_to_store(int $draftitemid, string $stored): ?string {
+        global $USER;
+
+        $files = $draftitemid === 0 ? [] : get_file_storage()->get_area_files(
+            context_user::instance($USER->id)->id,
             'user',
             'draft',
             $draftitemid,
             'id DESC',
             false
         );
-        $file = reset($files);
-        if (!$file) {
-            return null;
+        if ($files === []) {
+            return trim($stored);
         }
+        $file = reset($files);
         // Check the size before reading: a draft area can be manipulated
         // independently of the form, so the picker's limit is not sufficient on
         // its own and get_content() would pull the whole file into memory first.
         if ($file->get_filesize() > \mod_vimipad\api\value::MAX_BYTES) {
             return null;
         }
-        return $file->get_content();
+        return trim($file->get_content()) ?: null;
+    }
+
+    /**
+     * The reference map stored for a question.
+     *
+     * @param int $questionid The question.
+     * @return string The map, or '' for none.
+     */
+    public static function stored_reference(int $questionid): string {
+        global $DB;
+
+        return (string) $DB->get_field('qtype_vimipad_options', 'referencemap', ['questionid' => $questionid]);
     }
 }

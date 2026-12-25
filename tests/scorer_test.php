@@ -87,14 +87,18 @@ final class scorer_test extends \advanced_testcase {
     }
 
     /**
-     * An unusable response in reference mode scores zero, not an error.
+     * Maps that cannot be compared get no score, which is something else than zero.
      *
      * @return void
      */
     public function test_reference_invalid_response(): void {
         $this->resetAfterTest();
         $reference = $this->map(['Water', 'Ice']);
-        $this->assertSame(0.0, scorer::score('not json', $reference, 0, 0));
+        $this->assertNull(scorer::score('not json', $reference, 0, 0));
+        foreach (['not json', 'null', '[1]', '{"nodes":"x"}', '{"nodes":[{}]}'] as $broken) {
+            $this->assertNull(scorer::score($reference, $broken, 0, 0), $broken);
+        }
+        $this->assertSame(0.0, scorer::score($this->map(['Fire']), $reference, 0, 0));
     }
 
     /**

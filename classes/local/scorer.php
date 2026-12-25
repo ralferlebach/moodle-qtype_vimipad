@@ -42,17 +42,21 @@ class scorer {
      * @param string|null $referencejson The author's reference map, or null/empty for structural mode.
      * @param int $minnodes Minimum number of nodes expected (structural mode).
      * @param int $minrelations Minimum number of relations expected (structural mode).
-     * @return float Fraction of the full mark, clamped to [0, 1].
+     * @return float|null Fraction of the full mark, clamped to [0, 1], or null if the maps cannot be compared.
      */
     public static function score(
         ?string $responsejson,
         ?string $referencejson,
         int $minnodes,
         int $minrelations
-    ): float {
+    ): ?float {
         if ($referencejson !== null && trim($referencejson) !== '') {
+            // It may be older than the rules, or come from a backup.
+            if (!\mod_vimipad\api\value::is_valid($referencejson)) {
+                return null;
+            }
             $fraction = \mod_vimipad\api\score::fraction((string) $responsejson, $referencejson);
-            return $fraction === null ? 0.0 : self::clamp((float) $fraction);
+            return $fraction === null ? null : self::clamp((float) $fraction);
         }
         return self::score_structural((string) $responsejson, $minnodes, $minrelations);
     }
