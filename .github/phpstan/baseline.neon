@@ -1,0 +1,49 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Return type \(string\) of method qtype_vimipad_edit_form\:\:qtype\(\) should be compatible with return type \(the\) of method question_edit_form\:\:qtype\(\)$#'
+			identifier: method.childReturnType
+			count: 1
+			path: ../../edit_vimipad_form.php
+
+		-
+			message: '#^Property qtype_vimipad_question\:\:\$allowedshapes \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 1
+			path: ../../question.php
+
+		-
+			message: '#^Access to an undefined property question_definition\:\:\$allowedshapes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../questiontype.php
+
+		-
+			message: '#^Access to an undefined property question_definition\:\:\$minnodes\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../questiontype.php
+
+		-
+			message: '#^Access to an undefined property question_definition\:\:\$minrelations\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../questiontype.php
+
+		-
+			message: '#^Access to an undefined property question_definition\:\:\$profile\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../questiontype.php
+
+		-
+			message: '#^Access to an undefined property question_definition\:\:\$referencemap\.$#'
+			identifier: property.notFound
+			count: 1
+			path: ../../questiontype.php
+
+		-
+			message: '#^Parameter \#2 \$contents of static method core\\output\\html_writer\:\:tag\(\) expects string, the given\.$#'
+			identifier: argument.type
+			count: 1
+			path: ../../renderer.php

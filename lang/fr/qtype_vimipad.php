@@ -28,7 +28,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['allowedshapes'] = 'Formes de nœud autorisées';
-$string['allowedshapes_help'] = 'Liste facultative, séparée par des virgules, des formes de nœud que l’apprenant peut utiliser. Laissez vide pour autoriser toutes les formes permises par le profil de diagramme choisi.';
+$string['allowedshapes_help'] = 'Les formes de nœuds que l\'apprenant peut utiliser. Si vous ne sélectionnez rien, toutes les formes du type de diagramme choisi sont autorisées. Les formes qui n\'appartiennent pas au type de diagramme choisi ne peuvent pas être sélectionnées.';
 $string['answer'] = 'Votre carte';
 $string['grading'] = 'Notation automatique';
 $string['invalidmap'] = 'La carte soumise n’est pas une carte ViMi Pad valide pour cette question.';
@@ -51,9 +51,19 @@ $string['profile_help'] = 'Le profil de diagramme ViMi Pad auquel la carte de l�
 $string['referencemap'] = 'Carte de référence';
 $string['referencemap_help'] = 'Téléversez une solution de l’auteur sous forme de carte ViMi Pad exportée en JSON. Lorsqu’elle est définie, la carte de l’apprenant est notée selon le nombre de nœuds et de relations de référence qu’elle reproduit. Laissez vide pour noter plutôt selon les nombres minimaux de nœuds et de relations.';
 $string['referencemapincompatible'] = 'La carte de référence ne correspond pas au profil choisi ni aux formes autorisées. Téléversez une carte de référence compatible ou rétablissez le profil.';
-$string['referencemapinvalid'] = 'Le fichier téléversé n’est pas un JSON valide. Veuillez téléverser une carte ViMi Pad exportée en JSON.';
+$string['referencemapinvalid'] = 'La carte de référence n’est pas une carte ViMi Pad valide. Veuillez importer une carte ViMi Pad exportée au format JSON.';
 $string['responsesummary'] = 'Carte avec {$a->nodes} nœud(s) et {$a->relations} relation(s)';
+$string['shape:cloud'] = 'Limite du système';
+$string['shape:cloudsink'] = 'Limite du système (puits)';
+$string['shape:delay'] = 'Délai';
+$string['shape:diamond'] = 'Décision';
 $string['shape:ellipse'] = 'Ellipse';
+$string['shape:parallelogram'] = 'Entrée / sortie';
+$string['shape:parameter'] = 'Paramètre';
 $string['shape:rect'] = 'Rectangle';
 $string['shape:roundrect'] = 'Rectangle arrondi';
+$string['shape:stock'] = 'Stock';
+$string['shape:terminator'] = 'Début / fin';
+$string['shape:valve'] = 'Taux (vanne)';
 $string['shapesnotinprofile'] = 'Une ou plusieurs formes sélectionnées ne sont pas prises en charge par le profil de diagramme choisi.';
+$string['unknownprofile'] = 'Le profil de diagramme sélectionné n’existe pas sur ce site.';

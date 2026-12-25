@@ -28,7 +28,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['allowedshapes'] = 'أشكال العُقَد المسموح بها';
-$string['allowedshapes_help'] = 'قائمة اختيارية مفصولة بفواصل لأشكال العُقَد التي يمكن للمتعلم استخدامها. اتركها فارغة للسماح بجميع الأشكال التي يسمح بها ملف تعريف المخطط المختار.';
+$string['allowedshapes_help'] = 'أشكال العقد التي يمكن للمتعلم استخدامها. إذا لم تحدد أي شيء، فسيُسمح باستخدام جميع الأشكال الخاصة بنوع المخطط المختار. ولا يمكن تحديد الأشكال التي لا تنتمي إلى نوع المخطط المختار.';
 $string['answer'] = 'خريطتك';
 $string['grading'] = 'تقدير تلقائي';
 $string['invalidmap'] = 'الخريطة المُرسَلة ليست خريطة ViMi Pad صالحة لهذا السؤال.';
@@ -51,9 +51,19 @@ $string['profile_help'] = 'ملف تعريف مخطط ViMi Pad الذي تُقي
 $string['referencemap'] = 'الخريطة المرجعية';
 $string['referencemap_help'] = 'ارفع حل المؤلف كخريطة ViMi Pad مُصدَّرة إلى JSON. عند تعيينها، تُقدَّر خريطة المتعلم بحسب عدد ما تُعيد إنتاجه من عُقَد وعلاقات المرجع. اتركها فارغة لتقدير الخريطة بدلاً من ذلك وفق الحد الأدنى لعدد العُقَد والعلاقات.';
 $string['referencemapincompatible'] = 'الخريطة المرجعية لا تطابق الملف التعريفي المختار والأشكال المسموح بها. ارفع خريطة مرجعية مطابقة أو أعِد الملف التعريفي كما كان.';
-$string['referencemapinvalid'] = 'الملف المرفوع ليس JSON صالحاً. يرجى رفع خريطة ViMi Pad مُصدَّرة كملف JSON.';
+$string['referencemapinvalid'] = 'الخريطة المرجعية ليست خريطة ViMi Pad صالحة. يرجى تحميل خريطة ViMi Pad تم تصديرها بتنسيق JSON.';
 $string['responsesummary'] = 'خريطة تحتوي على {$a->nodes} عقدة و {$a->relations} علاقة';
+$string['shape:cloud'] = 'حدود النظام';
+$string['shape:cloudsink'] = 'حدود النظام (مصرف)';
+$string['shape:delay'] = 'تأخير';
+$string['shape:diamond'] = 'قرار';
 $string['shape:ellipse'] = 'شكل بيضاوي';
+$string['shape:parallelogram'] = 'إدخال / إخراج';
+$string['shape:parameter'] = 'معامل';
 $string['shape:rect'] = 'مستطيل';
 $string['shape:roundrect'] = 'مستطيل بزوايا دائرية';
+$string['shape:stock'] = 'مخزون';
+$string['shape:terminator'] = 'بداية / نهاية';
+$string['shape:valve'] = 'معدل (صمام)';
 $string['shapesnotinprofile'] = 'شكل واحد أو أكثر من الأشكال المختارة غير مدعوم في ملف تعريف المخطط المختار.';
+$string['unknownprofile'] = 'ملف المخطط المختار غير موجود في هذا الموقع.';

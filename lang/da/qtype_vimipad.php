@@ -28,7 +28,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['allowedshapes'] = 'Tilladte knudeformer';
-$string['allowedshapes_help'] = 'En valgfri kommasepareret liste over knudeformer, som den studerende må bruge. Lad feltet være tomt for at tillade alle former, som den valgte diagramprofil tillader.';
+$string['allowedshapes_help'] = 'De nodeformer, som den studerende må bruge. Hvis du ikke vælger noget, er alle former inden for den valgte diagramtype tilladt. Former, der ikke hører til den valgte diagramtype, kan ikke vælges.';
 $string['answer'] = 'Dit kort';
 $string['grading'] = 'Automatisk bedømmelse';
 $string['invalidmap'] = 'Det indsendte kort er ikke et gyldigt ViMi Pad-kort til dette spørgsmål.';
@@ -51,9 +51,19 @@ $string['profile_help'] = 'Den ViMi Pad-diagramprofil, som den studerendes kort 
 $string['referencemap'] = 'Referencekort';
 $string['referencemap_help'] = 'Upload en forfatterløsning som et ViMi Pad-kort eksporteret til JSON. Når det er angivet, bedømmes den studerendes kort efter, hvor mange af referencens knuder og relationer det gengiver. Lad feltet være tomt for i stedet at bedømme efter minimumsantallet af knuder og relationer.';
 $string['referencemapincompatible'] = 'Referencekortet passer ikke til den valgte profil og de tilladte former. Upload et referencekort, der passer, eller skift profilen tilbage.';
-$string['referencemapinvalid'] = 'Den uploadede fil er ikke gyldig JSON. Upload venligst et ViMi Pad-kort eksporteret som JSON.';
+$string['referencemapinvalid'] = 'Referencekortet er ikke et gyldigt ViMi Pad-kort. Upload et ViMi Pad-kort, der er eksporteret som JSON.';
 $string['responsesummary'] = 'Kort med {$a->nodes} knude(r) og {$a->relations} relation(er)';
+$string['shape:cloud'] = 'Systemgrænse';
+$string['shape:cloudsink'] = 'Systemgrænse (afløb)';
+$string['shape:delay'] = 'Forsinkelse';
+$string['shape:diamond'] = 'Beslutning';
 $string['shape:ellipse'] = 'Ellipse';
+$string['shape:parallelogram'] = 'Input / output';
+$string['shape:parameter'] = 'Parameter';
 $string['shape:rect'] = 'Rektangel';
 $string['shape:roundrect'] = 'Afrundet rektangel';
+$string['shape:stock'] = 'Beholdning';
+$string['shape:terminator'] = 'Start / slut';
+$string['shape:valve'] = 'Rate (ventil)';
 $string['shapesnotinprofile'] = 'En eller flere valgte former understøttes ikke af den valgte diagramprofil.';
+$string['unknownprofile'] = 'Den valgte diagramprofil findes ikke på dette websted.';

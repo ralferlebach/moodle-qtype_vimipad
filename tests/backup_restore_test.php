@@ -48,6 +48,7 @@ final class backup_restore_test extends \advanced_testcase {
         $this->resetAfterTest();
         $this->setAdminUser();
         $CFG->backup_file_logger_level = backup::LOG_NONE;
+        $CFG->backup_database_logger_level = backup::LOG_WARNING;
 
         $course = $this->getDataGenerator()->create_course();
         $generator = $this->getDataGenerator()->get_plugin_generator('core_question');
@@ -67,6 +68,12 @@ final class backup_restore_test extends \advanced_testcase {
         $DB->set_field('qtype_vimipad_options', 'referencemap', $referencemap, ['questionid' => $question->id]);
         $DB->set_field('qtype_vimipad_options', 'allowedshapes', 'rect,ellipse', ['questionid' => $question->id]);
         $DB->set_field('qtype_vimipad_options', 'profile', 'conceptmap', ['questionid' => $question->id]);
+
+        // One that this site would not accept: its reference map is of another kind.
+        $odd = $generator->create_question('vimipad', 'reference', ['category' => $category->id]);
+        $foreign = str_replace('conceptmap', 'mindmap', $referencemap);
+        $DB->set_field('qtype_vimipad_options', 'referencemap', $foreign, ['questionid' => $odd->id]);
+        $DB->set_field('qtype_vimipad_options', 'allowedshapes', 'made-up', ['questionid' => $odd->id]);
 
         // Back the course up and restore it into a new one.
         $bc = new backup_controller(
@@ -106,16 +113,24 @@ final class backup_restore_test extends \advanced_testcase {
                   JOIN {question_bank_entries} qbe ON qbe.id = qv.questionbankentryid
                   JOIN {question_categories} qc ON qc.id = qbe.questioncategoryid
                   JOIN {context} ctx ON ctx.id = qc.contextid
-                 WHERE ctx.id = :contextid OR " . $DB->sql_like('ctx.path', ':path');
+                 WHERE ctx.id = :contextid OR " . $DB->sql_like('ctx.path', ':path') . "
+              ORDER BY o.id";
         $options = $DB->get_records_sql($sql, [
             'contextid' => $restoredcontext->id,
             'path' => $restoredcontext->path . '/%',
         ]);
 
-        $this->assertCount(1, $options);
-        $restored = reset($options);
+        $this->assertCount(2, $options);
+        [$restored, $restoredodd] = array_values($options);
         $this->assertSame($referencemap, $restored->referencemap);
         $this->assertSame('rect,ellipse', $restored->allowedshapes);
         $this->assertSame('conceptmap', $restored->profile);
+
+        // The odd one is there as it was, and the log of the restore names what is wrong with it.
+        $this->assertSame([$foreign, 'made-up'], [$restoredodd->referencemap, $restoredodd->allowedshapes]);
+        $log = implode("\n", $DB->get_fieldset('backup_logs', 'message', ['loglevel' => backup::LOG_WARNING]));
+        $this->assertStringContainsString("question $restoredodd->questionid: ", $log);
+        $this->assertStringContainsString(get_string('shapesnotinprofile', 'qtype_vimipad'), $log);
+        $this->assertStringNotContainsString("question $restored->questionid: ", $log);
     }
 }

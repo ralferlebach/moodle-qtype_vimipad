@@ -6,7 +6,115 @@ incremental release numbers.
 
 
 
-## Unreleased
+## 1.1.0-dev, build 2026122501
+
+### Build and tests
+- No known vulnerability of any level in the packages for testing. parse5 is at 8.1.1, so
+  that no exception is left. Findings of a lower level are named in the log. (#4)
+
+## 1.1.0-dev, build 2026122402
+
+### Changed
+- Profile, shapes and reference map are checked whenever a question is saved, by the form,
+  by an import or by other code. What does not fit is refused with a message, and nothing
+  of the question is stored. A backup is restored as it is, with a note in the log.
+- An answer that does not count gets no score, instead of one that looks like a result. If
+  the reference map cannot be used, a teacher has to grade. Attempts that were already
+  graded change only when they are regraded.
+
+### Fixed
+- Editing or duplicating a question without a new file lost the reference map, and answers
+  were then graded without it. Questions that have lost it need the file again.
+- An import from Moodle XML lost the reference map.
+- Pictures in the question text and in the general feedback were not shown.
+
+### Build and tests
+- A coverage figure that has a floor and is missing, or that has nothing to count, now fails
+  the check, and so does code without a floor. Exceptions need a written reason.
+- After each measurement the pipeline checks that every test file has run.
+
+## 1.1.0-dev, build 2026122401
+
+### Fixed
+- Moving one element of an answer dropped the stored places and sizes of all others.
+  Needs mod_vimipad 2026122401.
+
+### Build and tests
+- Every coverage figure is at least 90 %, and the pipelines fail below that. This holds
+  for lines and branches, code that decides about access, AMD modules and changed lines.
+- The measurement no longer crashes with Xdebug 3.5: only files of the plugin are
+  measured, not what the tests put in place of the database.
+- The browser stories run when somebody starts them, no longer at every push. They must
+  have run on the commit before a release.
+- The browser stories log in again at once if Moodle has emptied the password field.
+
+## 1.1.0-dev, build 2026122400
+
+### Changed
+- A model solution without relations is met in full by the same concepts. Until now
+  an identical answer got 40 %. Needs mod_vimipad 2026122400. Attempts that were
+  already graded change only when they are regraded.
+
+### Fixed
+- Answers in Cyrillic, Greek, Arabic, Chinese, Japanese and Korean are compared by
+  their letters. See the changelog of mod_vimipad.
+
+### Build and tests
+- The pipelines wait up to ten minutes for a branch of mod_vimipad that is behind,
+  and then say which build is missing. Every job of a run uses the same commit.
+- Coverage has separate figures for the code that decides about access and stored
+  data.
+
+## 1.1.0-dev, build 2026122301
+
+### Build and tests
+- Coverage counts lines and branches, separately for PHP and JavaScript, and shows
+  the changed lines on their own. A missing report, one from another commit, or one
+  that leaves out a file of the plugin stops the pipeline. The floors in
+  .github/coverage.json warn until the maintainer confirms them.
+- PHPCompatibility for PHP 8.2 to 8.4, and Semgrep with own rules for the ways data
+  enters and leaves a Moodle plugin. Both are tried on examples first.
+- The browser stories run on development as well, on Moodle 4.5 and 5.3.
+- A release also needs the security workflow and the browser stories of both
+  Moodle versions. A skipped PHP unit test fails the run.
+- Tests for the question page, the editing form and saving. Load test of whole
+  attempts up to the mark: tests/load/attempts.php.
+
+## 1.1.0-dev, build 2026122300
+
+### Fixed
+- The list "Allowed shapes" in the question form was empty, so shapes could not
+  be restricted. All shapes now have a name.
+
+### Build and tests
+- PHP 8.1 is no longer tested. The supported Moodle range is unchanged.
+- The pipelines pin their actions, moodle-plugin-ci and PHPStan, keep coverage
+  reports for PHP and JavaScript, and have a separate security workflow (npm
+  audit, workflow checks, CodeQL, Scorecard) and Dependabot.
+- mod_vimipad is resolved once per run, to one commit, for every job. The release
+  check refuses runs with different commits, or a commit without a tag.
+- A tagged release needs every check in .github/release-requirements.json,
+  successful and on the commit that is packed. Missing, skipped or neutral checks
+  stop it, and the published ZIP must be the one that was installed for the test.
+- Developer scripts answer the web with 404 and an empty page, and are tested for
+  it. Development files stay out of the release ZIP.
+- PHPStan (level 5, with a baseline of reviewed findings) runs against a real
+  Moodle code base.
+- Accessibility stories: WCAG 2.2 A and AA rules with axe, use by keyboard alone,
+  and use at 200 % zoom.
+- Browser stories for creating a question and for an attempt up to the mark;
+  JavaScript unit tests for the attempt.
+- SECURITY.md and CONTRIBUTING.md; the README names the tested combinations, and
+  its badge shows the release pipeline of main.
+
+## 1.1.0-dev, builds up to 2026100601
+
+- Development line after 1.0.0: MATURITY_ALPHA, release 1.1.0-dev. Version
+  numbers now advance with every delivered build.
+
+### Added
+- Browser stories for drawing an answer: two concepts both appear and are in
+  the submitted answer with real ids (S3), and a concept can be dragged (S4).
 
 ### Added
 - Plugin logo added as pix/qtype_vimipad-icon-color-200.png and .svg. The

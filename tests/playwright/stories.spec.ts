@@ -19,8 +19,8 @@
  * ViMi_User_Stories.md. Requires a seeded, running site (see seed.php).
  */
 
-import {test, expect} from '@playwright/test';
-import {readEnv, login} from './support/env';
+import {test, expect, Page} from '@playwright/test';
+import {readEnv, login, scriptsReady} from './support/env';
 
 const env = readEnv();
 
@@ -28,7 +28,7 @@ test.describe('qtype_vimipad - Teacher stories', () => {
     // T1: the seeded question shows in the course question bank.
     test('T1 - a ViMi Pad question appears in the question bank', async ({page}) => {
         await login(page, env.baseURL, env.teacher);
-        await page.goto(`${env.baseURL}/question/edit.php?courseid=${env.courseId}&lang=en`);
+        await page.goto(`${env.baseURL}${env.bankPath}&lang=en`);
         await expect(page.getByText('States of water').first()).toBeVisible({timeout: 20_000});
     });
 
@@ -39,30 +39,169 @@ test.describe('qtype_vimipad - Teacher stories', () => {
         await expect(page).not.toHaveURL(/\/login\//);
         await expect(page.getByRole('heading', {name: /Water quiz/i}).first()).toBeVisible({timeout: 20_000});
     });
+
+    // T3: a teacher writes a question through the form and finds its settings again.
+    test('T3 - a question created through the form keeps its settings', async ({page}) => {
+        await login(page, env.baseURL, env.teacher);
+        await page.goto(`${env.baseURL}${env.bankPath}&lang=en`);
+        await scriptsReady(page);
+        const name = 'Made by hand ' + Date.now();
+        await page.getByRole('button', {name: /Create a new question/}).click();
+        const chooser = page.getByRole('dialog', {name: /Choose a question type/});
+        await chooser.getByText('ViMi Pad', {exact: true}).first().click();
+        await chooser.getByRole('button', {name: 'Add', exact: true}).click();
+
+        await page.locator('#id_name').fill(name);
+        await scriptsReady(page);
+        await page.frameLocator('#id_questiontext_ifr').locator('body').fill('Draw a process.');
+        const expand = page.getByRole('button', {name: 'Expand all'});
+        if (await expand.count() > 0) {
+            await expand.click();
+        }
+        await page.locator('#id_profile').selectOption('flow');
+        await page.locator('select[name="allowedshapes[]"]').selectOption(['rect', 'diamond']);
+        await page.locator('#id_minnodes').fill('2');
+        await page.locator('#id_submitbutton').click();
+
+        await expect(page.getByText(name).first()).toBeVisible({timeout: 20_000});
+        await scriptsReady(page);
+        const row = page.getByRole('row', {name: new RegExp(name)});
+        await row.getByRole('button', {name: 'Edit'}).first().click();
+        await page.getByRole('menuitem', {name: 'Edit question'}).click();
+        await expect(page.locator('#id_name')).toHaveValue(name);
+        await expect(page.locator('#id_profile')).toHaveValue('flow');
+        await expect(page.locator('select[name="allowedshapes[]"]')).toHaveValues(['rect', 'diamond']);
+        await expect(page.locator('#id_minnodes')).toHaveValue('2');
+    });
 });
 
-test.describe('qtype_vimipad - Student stories', () => {
-    // S1: the embedded editor is offered when a student attempts the question.
-    test('S1 - the editor is offered on the attempt', async ({page}) => {
-        await login(page, env.baseURL, env.student);
-        await page.goto(`${env.baseURL}${env.quizPath}&lang=en`);
-        await page.getByRole('button', {name: /Attempt quiz( now)?|Re-attempt|Continue your attempt/i}).first().click();
+/**
+ * Start or continue the attempt and wait until the answer editor takes input.
+ *
+ * @param page The page.
+ */
+async function openAttempt(page: Page): Promise<void> {
+    await login(page, env.baseURL, env.student);
+    await page.goto(`${env.baseURL}${env.quizPath}&lang=en`);
+    await page.getByRole('button', {name: /Attempt quiz( now)?|Re-attempt|Continue your attempt/i}).first().click();
+    await expect(page.getByRole('group', {name: /Add concept/i})).toBeVisible({timeout: 30_000});
+}
 
-        // The attempt page renders the question text and the embedded editor.
-        await expect(page.getByText('Map how water changes state.').first()).toBeVisible({timeout: 20_000});
-        await expect(page.locator('.qtype_vimipad_editor').first()).toBeVisible({timeout: 30_000});
+/**
+ * Add a concept through the editor's add form.
+ *
+ * @param page The page.
+ * @param label The concept label.
+ */
+async function addConcept(page: Page, label: string): Promise<void> {
+    const group = page.getByRole('group', {name: /Add concept/i});
+    await group.getByLabel(/Concept label/i).fill(label);
+    await group.getByRole('button', {name: /^Add$/}).click();
+}
+
+test.describe('qtype_vimipad - drawing an answer', () => {
+    // Guards the regression where the value transport minted no ids: the
+    // second concept never appeared and the answer held an empty map.
+    test('S3 - two concepts both appear and are in the answer', async ({page}) => {
+        await openAttempt(page);
+        const stamp = Date.now().toString(36);
+        const first = `Ice ${stamp}`;
+        const second = `Steam ${stamp}`;
+        await addConcept(page, first);
+        await addConcept(page, second);
+
+        const node = (label: string) => page.locator('.vimipad-canvas-node', {hasText: label}).first();
+        await expect(node(first)).toBeVisible();
+        await expect(node(second)).toBeVisible();
+
+        // The field name contains a colon (q1:1_answer), so look the input up by
+        // attribute rather than with an id selector.
+        const editorId = await page.locator('.qtype_vimipad_editor').first().getAttribute('id');
+        const valueId = editorId!.replace(/_editor$/, '_value');
+        const answer = JSON.parse(await page.locator(`[id="${valueId}"]`).inputValue());
+        const labels = answer.nodes.map((n: {label: string}) => n.label);
+        expect(labels).toEqual(expect.arrayContaining([first, second]));
+        for (const n of answer.nodes) {
+            expect(n.stableid).toMatch(/^node_[0-9a-f]{12}$/);
+        }
     });
 
-    // S2: a student can continue an attempt and still see the editor.
-    test('S2 - a student reaches the attempt page', async ({page}) => {
-        await login(page, env.baseURL, env.student);
-        // startattempt.php must not be requested directly: it requires a sesskey
-        // and answers a bare GET with "A required parameter (sesskey) was
-        // missing". Go through the quiz page and use its button, exactly as a
-        // student would.
-        await page.goto(`${env.baseURL}${env.quizPath}&lang=en`);
-        await page.getByRole('button', {name: /Attempt quiz( now)?|Re-attempt|Continue your attempt/i})
-            .first().click();
-        await expect(page.locator('.qtype_vimipad_editor').first()).toBeVisible({timeout: 30_000});
+    // Guards the regression where every drag was refused before it began.
+    test('S4 - a concept in the answer can be dragged', async ({page}) => {
+        await openAttempt(page);
+        const label = `Water ${Date.now().toString(36)}`;
+        await addConcept(page, label);
+        const target = page.locator('.vimipad-canvas-node', {hasText: label}).first();
+        await expect(target).toBeVisible();
+
+        // Hovering waits until the page has stopped scrolling and the concept is under the pointer.
+        await target.hover();
+        const before = (await target.boundingBox())!;
+        await page.mouse.down();
+        await page.mouse.move(before.x + before.width / 2 + 160, before.y + before.height / 2 + 60, {steps: 12});
+        await page.mouse.up();
+
+        const after = (await target.boundingBox())!;
+        expect(after.x - before.x).toBeGreaterThan(80);
+    });
+});
+
+
+test.describe('qtype_vimipad - from the attempt to the mark', () => {
+    // The model map is Water -> Ice. The learner draws Water and something else,
+    // so the answer is partly right: neither nothing nor everything.
+    test('S5 - an answer is saved, reopened, submitted, marked and reviewed', async ({browser}) => {
+        test.setTimeout(120_000);
+        const page = await (await browser.newContext()).newPage();
+        const node = (label: string) => page.locator('.vimipad-canvas-node', {hasText: label});
+        await openAttempt(page);
+        // Earlier stories continue the same attempt, so start from what is there.
+        const before = await page.locator('.vimipad-canvas-node').count();
+        await addConcept(page, 'Water');
+        await addConcept(page, 'Vapour');
+        await expect(page.locator('.vimipad-canvas-node')).toHaveCount(before + 2);
+        const value = page.locator('input[type="hidden"][name$="_answer"]');
+        const drawn = JSON.parse(await value.inputValue());
+
+        // Leave the page and come back: the same map, by identity and place.
+        await page.getByRole('button', {name: 'Finish attempt ...'}).click();
+        await expect(page.getByText('Summary of attempt').first()).toBeVisible();
+        await page.getByRole('button', {name: 'Return to attempt'}).click();
+        await expect(node('Vapour').first()).toBeVisible({timeout: 30_000});
+        const reopened = JSON.parse(await value.inputValue());
+        const ids = (map: {nodes: {stableid: string}[]}) => map.nodes.map(n => n.stableid).sort();
+        expect(ids(reopened)).toEqual(ids(drawn));
+        expect(reopened.layoutjson).toEqual(drawn.layoutjson);
+
+        await page.getByRole('button', {name: 'Finish attempt ...'}).click();
+        await page.getByRole('button', {name: 'Submit all and finish'}).click();
+        await page.getByRole('dialog').getByRole('button', {name: 'Submit all and finish'}).click();
+
+        // The review shows the map, takes no input and gives part of the mark.
+        await expect(page).toHaveURL(/review\.php/);
+        await expect(node('Vapour').first()).toBeVisible({timeout: 30_000});
+        await expect(page.locator('.vimipad-canvas-node')).toHaveCount(before + 2);
+        await expect(page.getByRole('group', {name: /Add concept/i})).toHaveCount(0);
+        await expect(value).toHaveCount(0);
+        const mark = await page.locator('.que.vimipad .grade').innerText();
+        const points = Number(/Mark ([\d.]+) out of 1/.exec(mark)?.[1]);
+        expect(points).toBeGreaterThan(0);
+        expect(points).toBeLessThan(1);
+
+        // Another student cannot open this attempt; the teacher sees the same mark.
+        const review = page.url();
+        const other = await (await browser.newContext()).newPage();
+        await login(other, env.baseURL, env.other);
+        await other.goto(review);
+        await expect(other.locator('.vimipad-canvas-node')).toHaveCount(0);
+        await expect(other.locator('body')).toContainText(/not your|cannot|permission|not allowed/i);
+        const teacher = await (await browser.newContext()).newPage();
+        await login(teacher, env.baseURL, env.teacher);
+        await teacher.goto(review);
+        await expect(teacher.locator('.vimipad-canvas-node', {hasText: 'Vapour'}).first()).toBeVisible({timeout: 30_000});
+        await expect(teacher.locator('.que.vimipad .grade')).toContainText(mark.trim());
+        for (const p of [page, other, teacher]) {
+            await p.context().close();
+        }
     });
 });
