@@ -6,6 +6,27 @@ incremental release numbers.
 
 
 
+## 1.1.0, build 2026122800
+
+The first stable release after 1.0.0. The entries below, from "1.1.0-dev", say in detail what
+has changed since then. Needs mod_vimipad 2026122800.
+
+### After an update from 1.0.0
+- In version 1.0.0 a question lost its reference map when it was edited or duplicated without
+  a new file. Answers were then graded without it, mostly too high. The older version of the
+  question still has the file. Upload it to the new version and then decide whether to regrade.
+  Nothing is regraded by itself.
+
+### Added
+- A switch between canvas and list. The list shows the map in words, and everything can be
+  done there with the keyboard. Until now an answer could not be read without seeing it.
+
+### Documentation
+- SECURITY.md promises a first response to a report within seven calendar days. (#4)
+
+### Build and tests
+- Checked once with the screen reader Orca. The same way is a browser story.
+
 ## 1.1.0-dev, build 2026122502
 
 ### Build and tests

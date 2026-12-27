@@ -44,6 +44,7 @@ describe('question attempt adapter', () => {
         expect(element.id).toBe('editor');
         expect(config).toMatchObject({
             value: '{"nodes":[]}', profile: 'flow', readonly: false, formconfig: {allowedshapes: ['rect']},
+            showViewToggle: true,
         });
         expect(config.getString('known')).toBe('Known');
         expect(config.getString('unknown')).toBeUndefined();

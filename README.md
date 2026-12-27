@@ -1,7 +1,12 @@
 moodle-qtype_vimipad
 ====================
 
-[![Moodle Plugin CI (main)](https://github.com/ralferlebach/moodle-qtype_vimipad/actions/workflows/moodle-release.yml/badge.svg?branch=main)](https://github.com/ralferlebach/moodle-qtype_vimipad/actions/workflows/moodle-release.yml?query=branch%3Amain) [![ViMi Pad: Question type](https://img.shields.io/badge/ViMi%20Pad-Question%20type-0f6cbf)](https://ralferlebach.github.io/Moodle-ViMiPad-Plugins/)
+[![Moodle Plugin CI](https://github.com/ralferlebach/moodle-qtype_vimipad/actions/workflows/moodle-release.yml/badge.svg?branch=main)](https://github.com/ralferlebach/moodle-qtype_vimipad/actions/workflows/moodle-release.yml?query=branch%3Amain)
+[![MDL Shield](https://img.shields.io/endpoint?url=https%3A%2F%2Fmdlshield.com%2Fapi%2Fbadge%2Fqtype_vimipad)](https://mdlshield.com/plugins/qtype_vimipad)
+[![Coverage Status](https://coveralls.io/repos/github/ralferlebach/moodle-qtype_vimipad/badge.svg?branch=main)](https://coveralls.io/github/ralferlebach/moodle-qtype_vimipad?branch=main)
+[![OpenSSF Baseline](https://www.bestpractices.dev/projects/18893/baseline)](https://www.bestpractices.dev/projects/18893)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18893/badge)](https://www.bestpractices.dev/projects/18893)
+[![ViMi Pad: Question type](https://img.shields.io/badge/ViMi%20Pad-Question%20type-0f6cbf)](https://ralferlebach.github.io/Moodle-ViMiPad-Plugins/)
 
 The ViMi Pad question type lets learners answer a quiz question by drawing a knowledge map, and marks that answer automatically against the reference map the author drew.
 
