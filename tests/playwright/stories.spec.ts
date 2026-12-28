@@ -160,6 +160,12 @@ test.describe('qtype_vimipad - from the attempt to the mark', () => {
         await addConcept(page, 'Water');
         await addConcept(page, 'Vapour');
         await expect(page.locator('.vimipad-canvas-node')).toHaveCount(before + 2);
+        const relation = page.getByRole('group', {name: /Add relation/i});
+        await relation.getByLabel('Subject').selectOption({label: 'Water'});
+        await relation.getByPlaceholder('Relation').fill('becomes');
+        await relation.getByLabel('Object').selectOption({label: 'Vapour'});
+        await relation.getByRole('button', {name: /^Add$/}).click();
+        await expect(page.locator('.vimipad-canvas-relation')).not.toHaveCount(0);
         const value = page.locator('input[type="hidden"][name$="_answer"]');
         const drawn = JSON.parse(await value.inputValue());
 
@@ -183,6 +189,18 @@ test.describe('qtype_vimipad - from the attempt to the mark', () => {
         await expect(page.locator('.vimipad-canvas-node')).toHaveCount(before + 2);
         await expect(page.getByRole('group', {name: /Add concept/i})).toHaveCount(0);
         await expect(value).toHaveCount(0);
+
+        // The list says the same in words and offers no way to change it either.
+        await page.getByRole('button', {name: 'List', exact: true}).click();
+        const list = page.locator('.vimipad-listview');
+        const concepts = list.locator('.vimipad-node-chips li');
+        await expect(concepts).toHaveCount(before + 2);
+        await expect(concepts.filter({hasText: 'Water'}).first()).toBeVisible();
+        await expect(concepts.filter({hasText: 'Vapour'})).toHaveCount(1);
+        await expect(list.getByRole('row', {name: /Water becomes Vapour/})).toHaveCount(1);
+        await expect(list.getByRole('button', {disabled: false})).toHaveCount(0);
+        await expect(list.getByRole('button', {name: /concept/i})).toHaveCount(0);
+        await page.getByRole('button', {name: 'Canvas', exact: true}).click();
         const mark = await page.locator('.que.vimipad .grade').innerText();
         const points = Number(/Mark ([\d.]+) out of 1/.exec(mark)?.[1]);
         expect(points).toBeGreaterThan(0);
