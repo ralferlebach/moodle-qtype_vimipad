@@ -28,7 +28,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['allowedshapes'] = '許可するノード形状';
-$string['allowedshapes_help'] = '受講者が使用できるノード形状をカンマ区切りで指定する任意の一覧です。空欄にすると、選択したダイアグラムプロファイルが許可するすべての形状を使用できます。';
+$string['allowedshapes_help'] = '学習者が使用できるノードの図形です。何も選択しない場合、選択した図表タイプのすべての図形が使用可能となります。選択した図表タイプに属さない図形は選択できません。';
 $string['answer'] = 'あなたのマップ';
 $string['grading'] = '自動採点';
 $string['invalidmap'] = '送信されたマップは、この問題に対して有効な ViMi Pad マップではありません。';
@@ -51,9 +51,19 @@ $string['profile_help'] = '受講者のマップが制限される ViMi Pad ダ�
 $string['referencemap'] = '参照マップ';
 $string['referencemap_help'] = '作成者の解答を JSON にエクスポートした ViMi Pad マップとしてアップロードします。設定すると、受講者のマップは参照のノードとリレーションをどれだけ再現しているかで採点されます。空欄にすると、代わりに最小ノード数とリレーション数で採点されます。';
 $string['referencemapincompatible'] = '参照マップが選択したプロファイルと許可された形状に一致しません。一致する参照マップをアップロードするか、プロファイルを元に戻してください。';
-$string['referencemapinvalid'] = 'アップロードされたファイルは有効な JSON ではありません。JSON にエクスポートした ViMi Pad マップをアップロードしてください。';
+$string['referencemapinvalid'] = '参照マップは、有効なViMi Padマップではありません。JSON形式でエクスポートされたViMi Padマップをアップロードしてください。';
 $string['responsesummary'] = '{$a->nodes} 個のノードと {$a->relations} 個のリレーションを含むマップ';
+$string['shape:cloud'] = 'システム境界';
+$string['shape:cloudsink'] = 'システム境界（シンク）';
+$string['shape:delay'] = '遅延';
+$string['shape:diamond'] = '判断';
 $string['shape:ellipse'] = '楕円';
+$string['shape:parallelogram'] = '入力 / 出力';
+$string['shape:parameter'] = 'パラメータ';
 $string['shape:rect'] = '四角形';
 $string['shape:roundrect'] = '角丸四角形';
+$string['shape:stock'] = 'ストック';
+$string['shape:terminator'] = '開始 / 終了';
+$string['shape:valve'] = 'レート（バルブ）';
 $string['shapesnotinprofile'] = '選択した形状のうち 1 つ以上が、選択したダイアグラムプロファイルでサポートされていません。';
+$string['unknownprofile'] = '選択された図形プロファイルは、このサイトには存在しません。';

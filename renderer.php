@@ -40,6 +40,7 @@ class qtype_vimipad_renderer extends qtype_renderer {
      * @return string HTML fragment.
      */
     public function formulation_and_controls(question_attempt $qa, question_display_options $options) {
+        /** @var qtype_vimipad_question $question */
         $question = $qa->get_question();
 
         $questiontext = $question->format_questiontext($qa);
@@ -50,7 +51,7 @@ class qtype_vimipad_renderer extends qtype_renderer {
         $containerid = $inputname . '_editor';
         $current = $qa->get_last_qt_var('answer', '');
 
-        $profile = isset($question->profile) ? (string) $question->profile : 'conceptmap';
+        $profile = $question->profile;
         $readonly = !empty($options->readonly);
 
         // The hidden value field carries the serialised map. It only submits when
@@ -95,12 +96,9 @@ class qtype_vimipad_renderer extends qtype_renderer {
         // Restrict the editor's palette to the shapes the question allows, so the
         // UI matches what is_complete_response() will actually accept. The server
         // check remains authoritative; this only avoids offering a dead choice.
-        $allowedshapes = method_exists($question, 'allowed_shapes') ? $question->allowed_shapes() : [];
+        $allowedshapes = $question->allowed_shapes();
         if (!empty($allowedshapes)) {
             $config['allowedshapes'] = array_values($allowedshapes);
-            if (isset($config['shapes']) && is_array($config['shapes'])) {
-                $config['shapes'] = array_values(array_intersect($config['shapes'], $allowedshapes));
-            }
         }
         $formconfig = json_encode($config);
         $this->page->requires->js_call_amd('qtype_vimipad/attempt', 'init', [

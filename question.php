@@ -163,32 +163,26 @@ class qtype_vimipad_question extends question_graded_automatically {
     /**
      * Grade the response automatically.
      *
+     * Moodle asks for a grade only if the answer can be graded. Whoever asks without
+     * that gets no score, instead of one that looks like the result of a comparison. If
+     * it is the reference map that cannot be used, a teacher has to grade.
+     *
      * @param array $response The response to grade.
-     * @return array Fraction and resulting state.
+     * @return array Fraction, or null for no score, and resulting state.
      */
     public function grade_response(array $response) {
-        $answer = isset($response['answer']) ? (string)$response['answer'] : '';
+        if (!$this->is_gradable_response($response)) {
+            return [null, question_state::$gaveup];
+        }
         $fraction = \qtype_vimipad\local\scorer::score(
-            $answer,
+            (string) $response['answer'],
             $this->referencemap,
             (int)$this->minnodes,
             (int)$this->minrelations
         );
+        if ($fraction === null) {
+            return [null, question_state::$needsgrading];
+        }
         return [$fraction, question_state::graded_state_for_fraction($fraction)];
-    }
-
-    /**
-     * The response carries no embedded files: it is a single serialised map.
-     *
-     * @param question_attempt $qa The question attempt being displayed.
-     * @param question_display_options $options Display options.
-     * @param string $component The component name.
-     * @param string $filearea The file area.
-     * @param array $args Remaining file path arguments.
-     * @param bool $forcedownload Whether to force download.
-     * @return bool
-     */
-    public function check_file_access($qa, $options, $component, $filearea, $args, $forcedownload) {
-        return false;
     }
 }

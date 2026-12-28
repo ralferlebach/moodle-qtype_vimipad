@@ -26,6 +26,15 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+// phpcs:disable moodle.Files.MoodleInternal.MoodleInternalGlobalState
+
+// A tool for the command line only. This stands before everything else, so a copy
+// in a site installed from a Git checkout neither runs nor says anything on the web.
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit(1);
+}
+
 define('CLI_SCRIPT', true);
 
 require(__DIR__ . '/../../../../../config.php');
@@ -34,6 +43,10 @@ require_once($CFG->dirroot . '/course/modlib.php');
 require_once($CFG->dirroot . '/user/lib.php');
 require_once($CFG->libdir . '/enrollib.php');
 require_once($CFG->dirroot . '/mod/quiz/locallib.php');
+
+// Some of what happens below asks who is acting, for example a gallery that takes
+// copies of the maps this person may see.
+\core\session\manager::set_user(get_admin());
 
 /**
  * Create or fetch an enrolled user with a known password.
@@ -75,14 +88,23 @@ $course = create_course((object) [
 ]);
 $teacher = qtype_seed_user('vqt_t', 'Tay', 'Teacher', 'Vimi!qt_T1', $course->id, 'editingteacher');
 $student = qtype_seed_user('vqt_s', 'Sam', 'Student', 'Vimi!qt_S1', $course->id, 'student');
+$other = qtype_seed_user('vqt_o', 'Ola', 'Other', 'Vimi!qt_O1', $course->id, 'student');
 $coursecontext = context_course::instance($course->id);
 
-// Put the question in the course's DEFAULT question category. question/edit.php
-// opens the default category, so a question filed in a custom category would not
-// appear on the question bank page a teacher lands on.
+// Put the question in the DEFAULT question category. question/edit.php opens the
+// default category, so a question filed in a custom category would not appear on the
+// question bank page a teacher lands on.
 require_once($CFG->dirroot . '/question/editlib.php');
-$contexts = new core_question\local\bank\question_edit_contexts($coursecontext);
-$category = question_make_default_categories($contexts->all());
+if (class_exists(\core_question\local\bank\question_bank_helper::class)) {
+    // Since Moodle 5.0 questions belong to an activity, not to the course.
+    $bank = \core_question\local\bank\question_bank_helper::create_default_open_instance($course, 'Questions');
+    $category = question_get_default_category(context_module::instance($bank->id)->id, true);
+    $bankpath = '/question/edit.php?cmid=' . $bank->id;
+} else {
+    $contexts = new core_question\local\bank\question_edit_contexts($coursecontext);
+    $category = question_make_default_categories($contexts->all());
+    $bankpath = '/question/edit.php?courseid=' . $course->id;
+}
 
 $referencemap = json_encode([
     'profile' => 'conceptmap',
@@ -137,17 +159,32 @@ quiz_add_quiz_question($question->id, $quiz, 0, 1);
 // The slot's mark does not reach quiz.sumgrades on its own. Without this the
 // quiz is "graded out of 100 but no question has a grade" and no attempt can
 // be started at all.
-quiz_update_sumgrades($quiz);
+\mod_quiz\quiz_settings::create($quiz->id)->get_grade_calculator()->recompute_quiz_sumgrades();
+
+// The quiz module builds its review options from form checkboxes that are not
+// there, which leaves every one switched off. Allow everything at all times, or
+// no student could look at a finished attempt.
+$review = ['id' => $quiz->id];
+foreach (
+    ['attempt', 'correctness', 'maxmarks', 'marks', 'specificfeedback', 'generalfeedback', 'rightanswer',
+        'overallfeedback'] as $option
+) {
+    $review['review' . $option] = 0x11110;
+}
+$DB->update_record('quiz', (object) $review);
 
 $quizpath = '/mod/quiz/view.php?id=' . $quizcmid;
 
 echo "export VIMIQTYPE_BASE_URL='{$CFG->wwwroot}'\n";
 echo "export VIMIQTYPE_QUIZ_PATH='{$quizpath}'\n";
 echo "export VIMIQTYPE_QUIZ_CMID='{$quizcmid}'\n";
+echo "export VIMIQTYPE_BANK_PATH='{$bankpath}'\n";
 echo "export VIMIQTYPE_COURSE_ID='{$course->id}'\n";
 echo "export VIMIQTYPE_TEACHER='{$teacher->username}'\n";
 echo "export VIMIQTYPE_TEACHER_PASS='Vimi!qt_T1'\n";
 echo "export VIMIQTYPE_TEACHER_NAME='Tay Teacher'\n";
+echo "export VIMIQTYPE_OTHER='{$other->username}'\n";
+echo "export VIMIQTYPE_OTHER_PASS='Vimi!qt_O1'\n";
 echo "export VIMIQTYPE_STUDENT='{$student->username}'\n";
 echo "export VIMIQTYPE_STUDENT_PASS='Vimi!qt_S1'\n";
 echo "export VIMIQTYPE_STUDENT_NAME='Sam Student'\n";

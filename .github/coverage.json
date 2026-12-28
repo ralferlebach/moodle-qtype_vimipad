@@ -1,0 +1,19 @@
+{
+  "confirmed": true,
+  "floors": {
+    "php-lines": 97,
+    "php-critical-lines": 98,
+    "php-changed-lines": 90,
+    "php-branches": 90,
+    "php-critical-branches": 90,
+    "amd-lines": 100,
+    "amd-branches": 100,
+    "amd-changed-lines": 90
+  },
+  "critical": [
+    "^question\\.php$",
+    "^questiontype\\.php$",
+    "^classes/",
+    "^backup/"
+  ]
+}

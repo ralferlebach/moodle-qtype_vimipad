@@ -28,7 +28,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['allowedshapes'] = '允許的節點形狀';
-$string['allowedshapes_help'] = '以逗號分隔的選用清單，指定學員可使用的節點形狀。留空則允許所選圖示設定檔允許的所有形狀。';
+$string['allowedshapes_help'] = '學習者可使用的節點圖形。若未選取任何選項，則允許使用所選圖表類型中的所有圖形。不屬於所選圖表類型的圖形將無法被選取。';
 $string['answer'] = '你的圖';
 $string['grading'] = '自動評分';
 $string['invalidmap'] = '提交的圖不是此題的有效 ViMi Pad 圖。';
@@ -51,9 +51,19 @@ $string['profile_help'] = '學員的圖所受約束的 ViMi Pad 圖示設定檔�
 $string['referencemap'] = '參考圖';
 $string['referencemap_help'] = '上傳作者解答，作為匯出為 JSON 的 ViMi Pad 圖。設定後，學員的圖將依其重現了多少參考節點與關係來評分。留空則改以最少節點數與關係數評分。';
 $string['referencemapincompatible'] = '參考圖與所選設定檔及允許的形狀不符。請上傳相符的參考圖，或將設定檔改回。';
-$string['referencemapinvalid'] = '上傳的檔案不是有效的 JSON。請上傳匯出為 JSON 的 ViMi Pad 圖。';
+$string['referencemapinvalid'] = '參考圖不是有效的 ViMi Pad 圖。請上傳以 JSON 格式匯出的 ViMi Pad 圖。';
 $string['responsesummary'] = '包含 {$a->nodes} 個節點和 {$a->relations} 個關係的圖';
+$string['shape:cloud'] = '系統邊界';
+$string['shape:cloudsink'] = '系統邊界（匯）';
+$string['shape:delay'] = '延遲';
+$string['shape:diamond'] = '判斷';
 $string['shape:ellipse'] = '橢圓';
+$string['shape:parallelogram'] = '輸入 / 輸出';
+$string['shape:parameter'] = '引數';
 $string['shape:rect'] = '矩形';
 $string['shape:roundrect'] = '圓角矩形';
+$string['shape:stock'] = '存量';
+$string['shape:terminator'] = '開始 / 結束';
+$string['shape:valve'] = '速率（閥）';
 $string['shapesnotinprofile'] = '所選形狀中有一個或多個不受所選圖示設定檔支援。';
+$string['unknownprofile'] = '所選的圖表設定檔在此網站上不存在。';

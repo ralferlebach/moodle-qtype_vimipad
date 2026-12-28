@@ -87,14 +87,18 @@ final class scorer_test extends \advanced_testcase {
     }
 
     /**
-     * An unusable response in reference mode scores zero, not an error.
+     * Maps that cannot be compared get no score, which is something else than zero.
      *
      * @return void
      */
     public function test_reference_invalid_response(): void {
         $this->resetAfterTest();
         $reference = $this->map(['Water', 'Ice']);
-        $this->assertSame(0.0, scorer::score('not json', $reference, 0, 0));
+        $this->assertNull(scorer::score('not json', $reference, 0, 0));
+        foreach (['not json', 'null', '[1]', '{"nodes":"x"}', '{"nodes":[{}]}'] as $broken) {
+            $this->assertNull(scorer::score($reference, $broken, 0, 0), $broken);
+        }
+        $this->assertSame(0.0, scorer::score($this->map(['Fire']), $reference, 0, 0));
     }
 
     /**
@@ -135,5 +139,20 @@ final class scorer_test extends \advanced_testcase {
         $empty = scorer::counts('not json');
         $this->assertSame(0, $empty['nodes']);
         $this->assertSame(0, $empty['relations']);
+    }
+
+    /**
+     * A model solution without relations is met in full by the same concepts.
+     *
+     * @return void
+     */
+    public function test_model_solution_without_relations(): void {
+        $solution = $this->map(['Plant', 'Oxygen']);
+        $this->assertEqualsWithDelta(1.0, scorer::score($solution, $solution, 0, 0), 0.0001);
+        $related = $this->map(['Plant', 'Oxygen'], [['Plant', 'produces', 'Oxygen']]);
+        $this->assertEqualsWithDelta(1.0, scorer::score($related, $solution, 0, 0), 0.0001);
+        $this->assertSame(0.0, scorer::score($this->map(['Stone']), $solution, 0, 0));
+        // With relations in the solution they are needed as before.
+        $this->assertEqualsWithDelta(0.4, scorer::score($solution, $related, 0, 0), 0.0001);
     }
 }

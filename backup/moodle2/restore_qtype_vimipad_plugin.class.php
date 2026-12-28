@@ -60,6 +60,20 @@ class restore_qtype_vimipad_plugin extends restore_qtype_plugin {
 
         if ($questioncreated) {
             $data->questionid = $this->get_new_parentid('question');
+            // A backup is taken as it is, or the question would be lost. If its options do not
+            // fit together, the log says so. Nothing is scored against a broken reference
+            // map, and the question cannot be saved until that is corrected.
+            $problem = qtype_vimipad::problem(
+                (string) $data->profile,
+                qtype_vimipad::shape_list($data->allowedshapes ?? ''),
+                trim((string) ($data->referencemap ?? ''))
+            );
+            if ($problem !== null) {
+                $this->step->log(
+                    'qtype_vimipad, question ' . $data->questionid . ': ' . get_string($problem, 'qtype_vimipad'),
+                    backup::LOG_WARNING
+                );
+            }
             $newitemid = $DB->insert_record('qtype_vimipad_options', $data);
             $this->set_mapping('qtype_vimipad_options', $oldid, $newitemid);
         }

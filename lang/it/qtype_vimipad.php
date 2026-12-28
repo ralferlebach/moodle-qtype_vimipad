@@ -28,7 +28,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['allowedshapes'] = 'Forme dei nodi consentite';
-$string['allowedshapes_help'] = 'Un elenco facoltativo, separato da virgole, delle forme dei nodi che lo studente può usare. Lascia vuoto per consentire tutte le forme permesse dal profilo di diagramma scelto.';
+$string['allowedshapes_help'] = 'Le forme dei nodi che lo studente può utilizzare. Se non si seleziona nulla, sono consentite tutte le forme del tipo di diagramma scelto. Le forme che non appartengono al tipo di diagramma scelto non possono essere selezionate.';
 $string['answer'] = 'La tua mappa';
 $string['grading'] = 'Valutazione automatica';
 $string['invalidmap'] = 'La mappa inviata non è una mappa ViMi Pad valida per questa domanda.';
@@ -51,9 +51,19 @@ $string['profile_help'] = 'Il profilo di diagramma ViMi Pad a cui è limitata la
 $string['referencemap'] = 'Mappa di riferimento';
 $string['referencemap_help'] = 'Carica una soluzione dell’autore come mappa ViMi Pad esportata in JSON. Quando è impostata, la mappa dello studente viene valutata in base a quanti nodi e relazioni di riferimento riproduce. Lascia vuoto per valutare invece in base al numero minimo di nodi e relazioni.';
 $string['referencemapincompatible'] = 'La mappa di riferimento non corrisponde al profilo scelto e alle forme consentite. Carica una mappa di riferimento compatibile oppure ripristina il profilo.';
-$string['referencemapinvalid'] = 'Il file caricato non è JSON valido. Carica una mappa ViMi Pad esportata in JSON.';
+$string['referencemapinvalid'] = 'La mappa di riferimento non è una mappa ViMi Pad valida. Si prega di caricare una mappa ViMi Pad esportata in formato JSON.';
 $string['responsesummary'] = 'Mappa con {$a->nodes} nodo/i e {$a->relations} relazione/i';
+$string['shape:cloud'] = 'Confine del sistema';
+$string['shape:cloudsink'] = 'Confine del sistema (pozzo)';
+$string['shape:delay'] = 'Ritardo';
+$string['shape:diamond'] = 'Decisione';
 $string['shape:ellipse'] = 'Ellisse';
+$string['shape:parallelogram'] = 'Ingresso / uscita';
+$string['shape:parameter'] = 'Parametro';
 $string['shape:rect'] = 'Rettangolo';
 $string['shape:roundrect'] = 'Rettangolo arrotondato';
+$string['shape:stock'] = 'Stock';
+$string['shape:terminator'] = 'Inizio / fine';
+$string['shape:valve'] = 'Tasso (valvola)';
 $string['shapesnotinprofile'] = 'Una o più forme selezionate non sono supportate dal profilo di diagramma scelto.';
+$string['unknownprofile'] = 'Il profilo del diagramma selezionato non esiste su questo sito.';

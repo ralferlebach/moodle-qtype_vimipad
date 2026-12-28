@@ -28,7 +28,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['allowedshapes'] = 'Formas de nó permitidas';
-$string['allowedshapes_help'] = 'Uma lista opcional, separada por vírgulas, das formas de nó que o estudante pode usar. Deixe vazio para permitir todas as formas que o perfil de diagrama escolhido permitir.';
+$string['allowedshapes_help'] = 'As formas de nó que o aluno pode utilizar. Se não selecionar nada, todas as formas do tipo de diagrama escolhido são permitidas. As formas que não pertencem ao tipo de diagrama escolhido não podem ser selecionadas.';
 $string['answer'] = 'O seu mapa';
 $string['grading'] = 'Avaliação automática';
 $string['invalidmap'] = 'O mapa enviado não é um mapa ViMi Pad válido para esta pergunta.';
@@ -51,9 +51,19 @@ $string['profile_help'] = 'O perfil de diagrama ViMi Pad a que o mapa do estudan
 $string['referencemap'] = 'Mapa de referência';
 $string['referencemap_help'] = 'Carregue uma solução do autor como um mapa ViMi Pad exportado para JSON. Quando definido, o mapa do estudante é pontuado consoante quantos nós e relações de referência reproduz. Deixe vazio para avaliar antes pelo número mínimo de nós e relações.';
 $string['referencemapincompatible'] = 'O mapa de referência não corresponde ao perfil escolhido nem às formas permitidas. Carregue um mapa de referência compatível ou reponha o perfil.';
-$string['referencemapinvalid'] = 'O ficheiro carregado não é JSON válido. Carregue um mapa ViMi Pad exportado como JSON.';
+$string['referencemapinvalid'] = 'O mapa de referência não é um mapa válido do ViMi Pad. Por favor, carregue um mapa do ViMi Pad exportado como JSON.';
 $string['responsesummary'] = 'Mapa com {$a->nodes} nó(s) e {$a->relations} relação(ões)';
+$string['shape:cloud'] = 'Fronteira do sistema';
+$string['shape:cloudsink'] = 'Fronteira do sistema (sumidouro)';
+$string['shape:delay'] = 'Atraso';
+$string['shape:diamond'] = 'Decisão';
 $string['shape:ellipse'] = 'Elipse';
+$string['shape:parallelogram'] = 'Entrada / saída';
+$string['shape:parameter'] = 'Parâmetro';
 $string['shape:rect'] = 'Retângulo';
 $string['shape:roundrect'] = 'Retângulo arredondado';
+$string['shape:stock'] = 'Stock';
+$string['shape:terminator'] = 'Início / fim';
+$string['shape:valve'] = 'Taxa (válvula)';
 $string['shapesnotinprofile'] = 'Uma ou mais formas selecionadas não são suportadas pelo perfil de diagrama escolhido.';
+$string['unknownprofile'] = 'O perfil de diagrama selecionado não existe neste site.';

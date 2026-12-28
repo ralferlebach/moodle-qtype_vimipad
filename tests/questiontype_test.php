@@ -178,9 +178,9 @@ final class questiontype_test extends \advanced_testcase {
         $question->minnodes = 2;
         $question->minrelations = 0;
 
-        $map = json_encode(['nodes' => [
-            ['id' => 'a', 'label' => 'A'],
-            ['id' => 'b', 'label' => 'B'],
+        $map = json_encode(['profile' => 'conceptmap', 'nodes' => [
+            ['stableid' => 'a', 'label' => 'A'],
+            ['stableid' => 'b', 'label' => 'B'],
         ], 'relations' => []]);
 
         [$fraction, $state] = $question->grade_response(['answer' => $map]);
@@ -210,7 +210,7 @@ final class questiontype_test extends \advanced_testcase {
     }
 
     /**
-     * reference_from_draft reads the content of an uploaded JSON file.
+     * An uploaded JSON file is read.
      *
      * @return void
      */
@@ -220,7 +220,7 @@ final class questiontype_test extends \advanced_testcase {
         $this->setAdminUser();
 
         // Empty draft -> null.
-        $this->assertNull(\qtype_vimipad::reference_from_draft(0));
+        $this->assertSame('', \qtype_vimipad::reference_to_store(0, ''));
 
         // Create a draft file and confirm its content is returned.
         $draftid = file_get_unused_draft_itemid();
@@ -236,6 +236,79 @@ final class questiontype_test extends \advanced_testcase {
             'filename' => 'reference.json',
         ], $json);
 
-        $this->assertSame($json, \qtype_vimipad::reference_from_draft($draftid));
+        $this->assertSame($json, \qtype_vimipad::reference_to_store($draftid, 'before'));
+    }
+
+    /**
+     * Without an answer there is no score, however it is asked for.
+     *
+     * @return void
+     */
+    public function test_nothing_given(): void {
+        $question = new \qtype_vimipad_question();
+        $question->minnodes = $question->minrelations = 1;
+        [$fraction, $state] = $question->grade_response([]);
+        $this->assertSame([null, \question_state::$gaveup], [$fraction, $state]);
+    }
+
+    /**
+     * Pictures in the text of the question and in its feedback are shown as in every other
+     * question. Everything else about an answer has no files that somebody could ask for.
+     *
+     * @return void
+     */
+    public function test_files(): void {
+        $question = \test_question_maker::make_question('vimipad', 'stub');
+        $question->id = 7;
+        $options = new \question_display_options();
+        $may = fn(string $component, string $area, int $id): bool
+            => $question->check_file_access(null, $options, $component, $area, [$id, 'x.png'], false);
+        $this->assertTrue($may('question', 'questiontext', 7));
+        $this->assertFalse($may('question', 'questiontext', 8));
+        $options->generalfeedback = \question_display_options::HIDDEN;
+        $this->assertFalse($may('question', 'generalfeedback', 7));
+        $options->generalfeedback = \question_display_options::VISIBLE;
+        $this->assertTrue($may('question', 'generalfeedback', 7));
+        $this->assertFalse($may('question', 'generalfeedback', 8));
+        $this->assertFalse($may('question', 'response_answer', 7));
+        $this->assertFalse($may('question', 'hint', 7));
+        $this->assertFalse($may('qtype_vimipad', 'questiontext', 7));
+    }
+
+    /**
+     * An answer that does not count gets no score from whoever asks, and a reference map
+     * that cannot be used leaves the grading to a teacher.
+     *
+     * @return void
+     */
+    public function test_no_score_that_looks_like_one(): void {
+        $question = \test_question_maker::make_question('vimipad', 'reference');
+        $good = $question->referencemap;
+        $this->assertSame([1.0, \question_state::$gradedright], $question->grade_response(['answer' => $good]));
+        $mindmap = json_encode(['profile' => 'mindmap'] + json_decode($good, true));
+        $huge = json_encode(['x' => str_repeat('x', \mod_vimipad\api\value::MAX_BYTES)] + json_decode($good, true));
+        $responses = array_map(fn(string $answer): array => ['answer' => $answer], ['', 'text', $mindmap, $huge]);
+        foreach ([[], ...$responses] as $response) {
+            $this->assertFalse($question->is_gradable_response($response));
+            $this->assertSame([null, \question_state::$gaveup], $question->grade_response($response));
+        }
+        // Without a reference and a minimum everything that counts gets the full mark, but not this.
+        $plain = \test_question_maker::make_question('vimipad', 'stub');
+        $this->assertSame([null, \question_state::$gaveup], $plain->grade_response(['answer' => $mindmap]));
+        $this->assertSame([1.0, \question_state::$gradedright], $plain->grade_response(['answer' => $good]));
+
+        $question->referencemap = '{"nodes":"none"}';
+        $this->assertSame([null, \question_state::$needsgrading], $question->grade_response(['answer' => $good]));
+    }
+
+    /**
+     * There is nothing to upgrade from so far.
+     *
+     * @return void
+     */
+    public function test_upgrade(): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/question/type/vimipad/db/upgrade.php');
+        $this->assertTrue(xmldb_qtype_vimipad_upgrade(0));
     }
 }

@@ -50,3 +50,17 @@ These runs need a live, seeded site and create courses, users and quizzes.
 `/tests/load` is `export-ignore` in `.gitattributes` and never ships in a release
 package; the downloaded JMeter distribution, the k6 binary and `.jtl` results are
 gitignored.
+
+## Whole attempts
+
+```bash
+php question/type/vimipad/tests/load/attempts.php 10 2 60 > /tmp/fixture.json   # people, questions, concepts
+k6 run -e FIXTURE=/tmp/fixture.json -e DURATION=60s \
+    question/type/vimipad/tests/load/qtype_vimipad-attempts.k6.js
+```
+
+Everybody starts an attempt, answers, hands in and looks at the result. Half of the answers are the
+reference map and have to get full marks, the others nothing. Everybody also tries to open the attempt
+of somebody else (`leaks`). Errors and leaks have no tolerance; 95 % of the requests of each kind have
+to stay below `MAXMS` (3000). That showing and scoring costs next to no queries is fixed in
+`tests/question_page_test.php`.
