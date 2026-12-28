@@ -197,7 +197,11 @@ class qtype_vimipad extends question_type {
         if ($reference === '') {
             return null;
         }
-        if ($reference === null || !\mod_vimipad\api\value::is_valid($reference)) {
+        // Nothing can be compared with an empty map: every answer would get no points.
+        if (
+            $reference === null || !\mod_vimipad\api\value::is_valid($reference)
+                || \qtype_vimipad\local\scorer::is_empty($reference)
+        ) {
             return 'referencemapinvalid';
         }
         return \mod_vimipad\api\value::is_valid($reference, $profile, $shapes) ? null : 'referencemapincompatible';

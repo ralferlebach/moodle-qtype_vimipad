@@ -52,7 +52,7 @@ class scorer {
     ): ?float {
         if ($referencejson !== null && trim($referencejson) !== '') {
             // It may be older than the rules, or come from a backup.
-            if (!\mod_vimipad\api\value::is_valid($referencejson)) {
+            if (!\mod_vimipad\api\value::is_valid($referencejson) || self::is_empty($referencejson)) {
                 return null;
             }
             $fraction = \mod_vimipad\api\score::fraction((string) $responsejson, $referencejson);
@@ -90,6 +90,25 @@ class scorer {
         $relations = (is_array($decoded) && isset($decoded['relations']) && is_array($decoded['relations']))
             ? count($decoded['relations']) : 0;
         return ['nodes' => $nodes, 'relations' => $relations];
+    }
+
+    /**
+     * Whether a value is a map with nothing in it, as the editor leaves it when everything was deleted.
+     *
+     * @param string $json The serialised map.
+     * @return bool False for a value that is no map at all.
+     */
+    public static function is_empty(string $json): bool {
+        $map = json_decode($json, true);
+        if (!is_array($map) || !isset($map['profile'])) {
+            return false;
+        }
+        foreach (['nodes', 'relations', 'containers'] as $kind) {
+            if (($map[$kind] ?? []) !== []) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

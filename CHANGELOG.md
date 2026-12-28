@@ -6,7 +6,7 @@ incremental release numbers.
 
 
 
-## 1.1.1, build 2026122900
+## 1.1.1, build 2026122901
 
 A maintenance release after an external review. Works with mod_vimipad from build 2026122800.
 
@@ -14,6 +14,11 @@ A maintenance release after an external review. Works with mod_vimipad from buil
 - A new version of a question keeps the reference map of the question that Moodle has opened
   for editing. A copy takes the right to see the question it is made from. The question type
   relied on what the form said before. (#15)
+- A map from which everything has been deleted again is no answer. It got points: all of them in
+  a question without minimum numbers, half of them in one with a single minimum number. Attempts
+  that are finished keep their points until somebody regrades them.
+- An empty reference map is refused, and an answer is not compared with one. Every answer got
+  no points. A question that has one asks a teacher to grade.
 
 ### Build and tests
 - Tests for the rights on reference maps, through the page of Moodle and without it.

@@ -75,7 +75,7 @@ class qtype_vimipad_question extends question_graded_automatically {
      */
     public function is_complete_response(array $response) {
         $answer = isset($response['answer']) ? trim((string) $response['answer']) : '';
-        if ($answer === '') {
+        if ($answer === '' || \qtype_vimipad\local\scorer::is_empty($answer)) {
             return false;
         }
         // The attempt POST is forgeable, so a response only counts once it
@@ -121,7 +121,7 @@ class qtype_vimipad_question extends question_graded_automatically {
             return '';
         }
         $answer = isset($response['answer']) ? trim((string) $response['answer']) : '';
-        if ($answer !== '') {
+        if ($answer !== '' && !\qtype_vimipad\local\scorer::is_empty($answer)) {
             // Present but rejected by the map policy.
             return get_string('invalidmap', 'qtype_vimipad');
         }
