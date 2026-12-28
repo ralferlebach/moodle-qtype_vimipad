@@ -6,6 +6,19 @@ incremental release numbers.
 
 
 
+## 1.1.1, build 2026122900
+
+A maintenance release after an external review. Works with mod_vimipad from build 2026122800.
+
+### Fixed
+- A new version of a question keeps the reference map of the question that Moodle has opened
+  for editing. A copy takes the right to see the question it is made from. The question type
+  relied on what the form said before. (#15)
+
+### Build and tests
+- Tests for the rights on reference maps, through the page of Moodle and without it.
+- Updates of the test tools and the GitHub actions.
+
 ## 1.1.0, build 2026122800
 
 The first stable release after 1.0.0. The entries below, from "1.1.0-dev", say in detail what

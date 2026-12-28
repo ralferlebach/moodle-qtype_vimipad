@@ -154,16 +154,23 @@ test.describe('qtype_vimipad - from the attempt to the mark', () => {
         test.setTimeout(120_000);
         const page = await (await browser.newContext()).newPage();
         const node = (label: string) => page.locator('.vimipad-canvas-node', {hasText: label});
+        // Whatever a learner writes, it is text for those who read it.
+        const second = 'Vapour <img src="x" onerror="window.vimiattack = 1"> & a<b 水';
+        const harmless = async (p: Page) => {
+            await expect(p.locator('.vimipad-canvas-node', {hasText: second})).toHaveCount(1, {timeout: 30_000});
+            await expect(p.locator('img[src="x"]')).toHaveCount(0);
+            expect(await p.evaluate(() => (window as unknown as {vimiattack?: number}).vimiattack)).toBeUndefined();
+        };
         await openAttempt(page);
         // Earlier stories continue the same attempt, so start from what is there.
         const before = await page.locator('.vimipad-canvas-node').count();
         await addConcept(page, 'Water');
-        await addConcept(page, 'Vapour');
+        await addConcept(page, second);
         await expect(page.locator('.vimipad-canvas-node')).toHaveCount(before + 2);
         const relation = page.getByRole('group', {name: /Add relation/i});
         await relation.getByLabel('Subject').selectOption({label: 'Water'});
         await relation.getByPlaceholder('Relation').fill('becomes');
-        await relation.getByLabel('Object').selectOption({label: 'Vapour'});
+        await relation.getByLabel('Object').selectOption({label: second});
         await relation.getByRole('button', {name: /^Add$/}).click();
         await expect(page.locator('.vimipad-canvas-relation')).not.toHaveCount(0);
         const value = page.locator('input[type="hidden"][name$="_answer"]');
@@ -178,6 +185,8 @@ test.describe('qtype_vimipad - from the attempt to the mark', () => {
         const ids = (map: {nodes: {stableid: string}[]}) => map.nodes.map(n => n.stableid).sort();
         expect(ids(reopened)).toEqual(ids(drawn));
         expect(reopened.layoutjson).toEqual(drawn.layoutjson);
+        expect(reopened.nodes).toEqual(drawn.nodes);
+        await harmless(page);
 
         await page.getByRole('button', {name: 'Finish attempt ...'}).click();
         await page.getByRole('button', {name: 'Submit all and finish'}).click();
@@ -189,6 +198,7 @@ test.describe('qtype_vimipad - from the attempt to the mark', () => {
         await expect(page.locator('.vimipad-canvas-node')).toHaveCount(before + 2);
         await expect(page.getByRole('group', {name: /Add concept/i})).toHaveCount(0);
         await expect(value).toHaveCount(0);
+        await harmless(page);
 
         // The list says the same in words and offers no way to change it either.
         await page.getByRole('button', {name: 'List', exact: true}).click();
@@ -218,6 +228,7 @@ test.describe('qtype_vimipad - from the attempt to the mark', () => {
         await teacher.goto(review);
         await expect(teacher.locator('.vimipad-canvas-node', {hasText: 'Vapour'}).first()).toBeVisible({timeout: 30_000});
         await expect(teacher.locator('.que.vimipad .grade')).toContainText(mark.trim());
+        await harmless(teacher);
         for (const p of [page, other, teacher]) {
             await p.context().close();
         }

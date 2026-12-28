@@ -224,6 +224,12 @@ final class question_page_test extends \qbehaviour_walkthrough_test_base {
             $this->assertEquals($before, $DB->get_records('qtype_vimipad_options'), $error);
         }
 
+        // The form for this question, as Moodle's page makes it.
+        $edited = \question_bank::load_question_data($question->id);
+        $edited->formoptions = (object) ['canedit' => true, 'canmove' => true, 'cansaveasnew' => true, 'repeatelements' => true];
+        $edited->beingcopied = false;
+        $contexts = new \core_question\local\bank\question_edit_contexts($context);
+        $form = $type->create_editing_form('question.php', $edited, $category, $contexts, true);
         $data = ['id' => $question->id, 'category' => '1,1', 'name' => 'x', 'questiontext' => ['text' => 'x'],
             'defaultmark' => 1, 'generalfeedback' => ['text' => ''], 'allowedshapes' => []];
         $this->assertSame([], $form->validation(['profile' => 'conceptmap'] + $data, []));

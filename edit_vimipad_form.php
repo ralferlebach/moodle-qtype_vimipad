@@ -130,7 +130,9 @@ class qtype_vimipad_edit_form extends question_edit_form {
      *
      * The reference map that will be stored is checked, whether it is new or not:
      * otherwise a teacher could switch the profile or tighten the shapes and leave a
-     * reference behind that no longer matches what learners have to produce.
+     * reference behind that no longer matches what learners have to produce. The stored one
+     * is that of the question that Moodle has loaded for this form. Which question the
+     * submitted data name does not matter: the errors would tell something about its solution.
      *
      * @param array $fromform Submitted form data.
      * @param array $files Submitted files.
@@ -139,7 +141,7 @@ class qtype_vimipad_edit_form extends question_edit_form {
     public function validation($fromform, $files) {
         $errors = parent::validation($fromform, $files);
 
-        $stored = qtype_vimipad::stored_reference((int) ($fromform['id'] ?? 0));
+        $stored = qtype_vimipad::stored_reference((int) ($this->question->id ?? 0));
         $reference = qtype_vimipad::reference_to_store((int) ($fromform['referencemapfile'] ?? 0), $stored);
         $problem = qtype_vimipad::problem(
             (string) ($fromform['profile'] ?? '') ?: 'conceptmap',

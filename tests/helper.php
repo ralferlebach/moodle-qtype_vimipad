@@ -94,11 +94,6 @@ class qtype_vimipad_test_helper extends question_test_helper {
     }
 
     /**
-     * Return the raw form data for creating a ViMi Pad question.
-     *
-     * @return stdClass
-     */
-    /**
      * Edit form data for a question that carries a reference map and a shape
      * restriction, so generator-created questions can exercise the scored and
      * constrained path (not just the bare stub).
