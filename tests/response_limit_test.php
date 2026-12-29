@@ -187,6 +187,39 @@ final class response_limit_test extends \qbehaviour_walkthrough_test_base {
     }
 
     /**
+     * What Moodle saves by itself in between is treated the same, and does not replace the last answer.
+     */
+    public function test_unreadable_draft(): void {
+        $this->begin();
+        $good = $this->answer();
+        $draft = $this->answer(0, 'Draft');
+        $message = get_string('invalidmap', 'qtype_vimipad');
+        $this->process_submission(['answer' => $good]);
+        foreach ([$this->answer(value::MAX_BYTES + 1), '{"profile":"conceptmap","nodes":[}'] as $bad) {
+            $this->process_autosave(['answer' => $bad]);
+            $stored = $this->reopen();
+            $this->assertTrue($bad === end($stored));
+            [$page, $value] = $this->show(false);
+            $this->assertSame($good, $value);
+            $this->assertStringContainsString($message, $page);
+            $this->assertLessThan(100000, strlen($page));
+        }
+
+        // One that can be shown is what work goes on with.
+        $this->process_autosave(['answer' => $draft]);
+        $this->reopen();
+        $this->assertSame($draft, $this->show(false)[1]);
+
+        // What is sent in the end counts.
+        $this->process_submission(['answer' => $good]);
+        $this->process_submission(['-finish' => 1]);
+        $this->reopen();
+        $this->check_current_state(question_state::$gradedright);
+        $this->check_current_mark(1);
+        $this->assertSame($good, $this->show(true)[1]);
+    }
+
+    /**
      * A map that breaks a rule of the question can be shown, and stays so that it can be corrected.
      */
     public function test_answer_against_the_rules(): void {

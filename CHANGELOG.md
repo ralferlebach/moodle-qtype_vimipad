@@ -6,6 +6,13 @@ incremental release numbers.
 
 
 
+## 1.2.0-dev, build 2026122907
+
+No changes to the plugin itself. A state for development, not for real use.
+
+### Build and tests
+- A test for answers that Moodle saves by itself in between: one that is too large or broken does not get into the page. (#17)
+
 ## 1.2.0-dev, build 2026122906
 
 A state for development, not for real use.
