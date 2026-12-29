@@ -25,6 +25,8 @@ export interface QtypeEnv {
     quizCmid: string;
     /** The question bank of the course. */
     bankPath: string;
+    /** The preview of the question in the bank. */
+    previewPath: string;
     teacher: TestUser;
     student: TestUser;
     /** Another student of the course, for the question what others can see. */
@@ -49,6 +51,10 @@ export function readEnv(): QtypeEnv {
         quizPath: need('VIMIQTYPE_QUIZ_PATH'),
         quizCmid: need('VIMIQTYPE_QUIZ_CMID'),
         bankPath: need('VIMIQTYPE_BANK_PATH'),
+        // Since Moodle 5.0 the bank is an activity, before it belonged to the course.
+        previewPath: `/question/bank/previewquestion/preview.php?id=${need('VIMIQTYPE_QUESTION_ID')}`
+            + (Number(process.env.VIMIQTYPE_BANK_CMID) > 0
+                ? `&cmid=${process.env.VIMIQTYPE_BANK_CMID}` : `&courseid=${need('VIMIQTYPE_COURSE_ID')}`),
         teacher: {
             username: need('VIMIQTYPE_TEACHER'),
             password: need('VIMIQTYPE_TEACHER_PASS'),

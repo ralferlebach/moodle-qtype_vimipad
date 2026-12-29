@@ -6,7 +6,7 @@ incremental release numbers.
 
 
 
-## 1.1.1, build 2026122901
+## 1.1.1, build 2026122904
 
 A maintenance release after an external review. Works with mod_vimipad from build 2026122800.
 
@@ -21,6 +21,7 @@ A maintenance release after an external review. Works with mod_vimipad from buil
   no points. A question that has one asks a teacher to grade.
 
 ### Build and tests
+- Browser stories for a map from which everything has been deleted, and for the preview.
 - Tests for the rights on reference maps, through the page of Moodle and without it.
 - Updates of the test tools and the GitHub actions.
 

@@ -79,9 +79,10 @@ test.describe('qtype_vimipad - Teacher stories', () => {
  * Start or continue the attempt and wait until the answer editor takes input.
  *
  * @param page The page.
+ * @param user The learner.
  */
-async function openAttempt(page: Page): Promise<void> {
-    await login(page, env.baseURL, env.student);
+async function openAttempt(page: Page, user = env.student): Promise<void> {
+    await login(page, env.baseURL, user);
     await page.goto(`${env.baseURL}${env.quizPath}&lang=en`);
     await page.getByRole('button', {name: /Attempt quiz( now)?|Re-attempt|Continue your attempt/i}).first().click();
     await expect(page.getByRole('group', {name: /Add concept/i})).toBeVisible({timeout: 30_000});
@@ -189,6 +190,8 @@ test.describe('qtype_vimipad - from the attempt to the mark', () => {
         await harmless(page);
 
         await page.getByRole('button', {name: 'Finish attempt ...'}).click();
+        // Without the scripts of the page the button does nothing.
+        await scriptsReady(page);
         await page.getByRole('button', {name: 'Submit all and finish'}).click();
         await page.getByRole('dialog').getByRole('button', {name: 'Submit all and finish'}).click();
 
@@ -232,5 +235,72 @@ test.describe('qtype_vimipad - from the attempt to the mark', () => {
         for (const p of [page, other, teacher]) {
             await p.context().close();
         }
+    });
+
+    // S6: somebody draws, changes their mind and hands in nothing. That is no answer, and there
+    // is no mark for it, although the map in the page still has its profile and its settings.
+    test('S6 - a map with everything deleted is no answer', async ({page}) => {
+        await openAttempt(page, env.other);
+        const value = page.locator('input[type="hidden"][name$="_answer"]');
+        await addConcept(page, 'Water');
+        await expect(page.locator('.vimipad-canvas-node')).toHaveCount(1);
+        await page.getByRole('button', {name: 'Finish attempt ...'}).click();
+        await expect(page.getByRole('cell', {name: 'Answer saved'})).toBeVisible();
+        await page.getByRole('button', {name: 'Return to attempt'}).click();
+        await expect(page.locator('.vimipad-canvas-node', {hasText: 'Water'})).toHaveCount(1, {timeout: 30_000});
+        await page.getByRole('button', {name: 'List', exact: true}).click();
+        await page.getByRole('button', {name: /^Delete concept/}).click();
+        await expect.poll(async() => JSON.parse(await value.inputValue()).nodes).toEqual([]);
+        await page.getByRole('button', {name: 'Finish attempt ...'}).click();
+        await expect(page.getByRole('cell', {name: 'Not yet answered'})).toBeVisible();
+        await expect(page.getByRole('cell', {name: 'Answer saved'})).toHaveCount(0);
+        // Without the scripts of the page the button does nothing.
+        await scriptsReady(page);
+        await page.getByRole('button', {name: 'Submit all and finish'}).click();
+        await page.getByRole('dialog').getByRole('button', {name: 'Submit all and finish'}).click();
+        await expect(page).toHaveURL(/review\.php/);
+        await expect(page.locator('.que.vimipad .state')).toHaveText('Not answered');
+        await expect(page.locator('.que.vimipad .grade')).toHaveText('Marked out of 1.00');
+        await expect(page.locator('.vimipad-canvas-node')).toHaveCount(0);
+        await expect(page.getByRole('group', {name: /Add concept/i})).toHaveCount(0);
+    });
+
+    // T4: the preview in the question bank has the same editor, turns read-only the same way and
+    // does not give away the model solution on its own.
+    test('T4 - the preview works like the quiz and is for teachers only', async ({browser}) => {
+        const page = await (await browser.newContext()).newPage();
+        const received: Promise<string>[] = [];
+        page.on('response', response => {
+            if (/json|html/.test(response.headers()['content-type'] ?? '')) {
+                received.push(response.text().catch(() => ''));
+            }
+        });
+        await login(page, env.baseURL, env.teacher);
+        await page.goto(`${env.baseURL}${env.previewPath}&lang=en`);
+        await expect(page.getByRole('group', {name: /Add concept/i})).toBeVisible({timeout: 30_000});
+        const label = 'Vapour <img src="x" onerror="window.vimiattack = 1"> & a<b';
+        const node = page.locator('.vimipad-canvas-node');
+        await addConcept(page, label);
+        await expect(node.filter({hasText: label})).toHaveCount(1);
+        await page.getByRole('button', {name: 'Save', exact: true}).click();
+        await expect(node.filter({hasText: label})).toHaveCount(1, {timeout: 30_000});
+        await page.getByRole('button', {name: 'Submit and finish'}).click();
+        await expect(node.filter({hasText: label})).toHaveCount(1, {timeout: 30_000});
+        await expect(page.getByRole('group', {name: /Add concept/i})).toHaveCount(0);
+        await expect(page.locator('input[type="hidden"][name$="_answer"]')).toHaveCount(0);
+        await expect(page.locator('img[src="x"]')).toHaveCount(0);
+        expect(await page.evaluate(() => (window as unknown as {vimiattack?: number}).vimiattack)).toBeUndefined();
+        expect((await Promise.all(received)).join('\n')).not.toContain('freezes to');
+
+        // A learner of the same course gets neither the question nor its solution.
+        const other = await (await browser.newContext()).newPage();
+        await login(other, env.baseURL, env.other);
+        await other.goto(`${env.baseURL}${env.previewPath}&lang=en`);
+        await expect(other.locator('.que')).toHaveCount(0);
+        await expect(other.locator('.vimipad-canvas-node')).toHaveCount(0);
+        expect(await other.content()).not.toContain('freezes to');
+        await expect(other.locator('body')).toContainText(/permission|not allowed|cannot/i);
+        await page.context().close();
+        await other.context().close();
     });
 });
