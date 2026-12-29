@@ -70,6 +70,27 @@ Install the plugin like any other plugin to folder
 
 See http://docs.moodle.org/en/Installing_plugins for details on installing Moodle plugins
 
+Verifying a download
+--------------------
+
+Next to the ZIP every release has its SHA-256 checksum and, from 1.2.0 on, a signed statement about which commit
+and which workflow it was built from. GitHub signs it by means of Sigstore, so there is no key to download. With the
+command line tool of GitHub:
+
+`gh attestation verify moodle-qtype_vimipad-<version>.zip --repo ralferlebach/moodle-qtype_vimipad`
+
+The command fails if the file was changed or was not built by the pipeline of this repository. Without
+the tool, `sha256sum -c moodle-qtype_vimipad-<version>.zip.sha256` tells whether the file has arrived complete.
+
+
+
+Quick start
+-----------
+
+1. Open the question bank and create a question of the type "ViMi Pad". Give it a name and a text such as "Draw the water cycle".
+2. If the answer is to be marked automatically, upload a reference map: draw it in a ViMi Pad activity and export it as JSON.
+3. Save, and try it in the preview. Then add it to a quiz like any other question.
+
 
 Usage & Settings
 ----------------
