@@ -6,6 +6,18 @@ incremental release numbers.
 
 
 
+## 1.2.0-dev, build 2026122906
+
+A state for development, not for real use.
+
+### Fixed
+- An answer that is too large or no map at all does not get into the page any more. Moodle stores such answers
+  before the question can refuse them. Whoever is still working gets a message and their last map that can be
+  shown, a review shows the message. There were no points for such answers before, and there are none now. (#17)
+
+### Build and tests
+- Tests with stored attempts for answers of the permitted size, one byte more, and for broken ones. (#17)
+
 ## 1.2.0-dev, build 2026122905
 
 No changes to the plugin itself. A state for development, not for real use.

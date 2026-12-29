@@ -87,6 +87,16 @@ class qtype_vimipad_question extends question_graded_automatically {
     }
 
     /**
+     * Whether an answer can be shown as a map, even if it breaks a rule of this question.
+     *
+     * @param string $answer The answer.
+     * @return bool False if it is too large, no JSON or has another structure.
+     */
+    public function is_readable(string $answer): bool {
+        return !array_intersect(['toolarge', 'notjson', 'badstructure'], \mod_vimipad\api\value::validate($answer));
+    }
+
+    /**
      * The node shapes this question permits, as a list.
      *
      * @return array The allowed shapes; empty means the profile's own set applies.
