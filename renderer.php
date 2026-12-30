@@ -99,17 +99,17 @@ class qtype_vimipad_renderer extends qtype_renderer {
         }
 
         $this->preload_editor_strings();
-        $config = \mod_vimipad\profile\profiles::form_config($profile);
+        // An answer keeps the form in which it was drawn, also if the question has another one by now.
+        $configs = \mod_vimipad\profile\profiles::form_configs($profile, $shown);
         // Restrict the editor's palette to the shapes the question allows, so the
         // UI matches what is_complete_response() will actually accept. The server
         // check remains authoritative; this only avoids offering a dead choice.
         $allowedshapes = $question->allowed_shapes();
         if (!empty($allowedshapes)) {
-            $config['allowedshapes'] = array_values($allowedshapes);
+            $configs[$profile]['allowedshapes'] = array_values($allowedshapes);
         }
-        $formconfig = json_encode($config);
         $this->page->requires->js_call_amd('qtype_vimipad/attempt', 'init', [
-            $containerid, $inputid, $profile, $readonly, $formconfig,
+            $containerid, $inputid, $profile, $readonly, json_encode($configs),
         ]);
 
         return $out;

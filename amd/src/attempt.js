@@ -33,20 +33,20 @@
  * @param {string} inputId The id of the hidden input carrying the map value.
  * @param {string} profile The diagram profile to constrain the map to.
  * @param {boolean} readonly Whether the attempt is view-only (already submitted).
- * @param {string} formconfigJson The profile form config (JSON) from mod_vimipad.
+ * @param {string} formconfigsJson The form configs (JSON) from mod_vimipad, by profile.
  */
-export const init = (containerId, inputId, profile, readonly, formconfigJson) => {
+export const init = (containerId, inputId, profile, readonly, formconfigsJson) => {
     const container = document.getElementById(containerId);
     const input = document.getElementById(inputId);
     if (!container || !input) {
         return;
     }
 
-    let formconfig;
+    let formconfigs;
     try {
-        formconfig = formconfigJson ? JSON.parse(formconfigJson) : undefined;
+        formconfigs = formconfigsJson ? JSON.parse(formconfigsJson) : undefined;
     } catch (e) {
-        formconfig = undefined;
+        formconfigs = undefined;
     }
 
     require(['mod_vimipad/editor_lazy'], (editor) => {
@@ -57,7 +57,7 @@ export const init = (containerId, inputId, profile, readonly, formconfigJson) =>
             },
             profile: profile,
             readonly: readonly,
-            formconfig: formconfig,
+            formconfigs: formconfigs,
             // Without the list the map could not be read by a screen reader.
             showViewToggle: true,
             getString: (key) => {

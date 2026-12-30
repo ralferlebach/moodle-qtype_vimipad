@@ -43,7 +43,7 @@ describe('question attempt adapter', () => {
         const [element, config] = mountValue.mock.calls[0];
         expect(element.id).toBe('editor');
         expect(config).toMatchObject({
-            value: '{"nodes":[]}', profile: 'flow', readonly: false, formconfig: {allowedshapes: ['rect']},
+            value: '{"nodes":[]}', profile: 'flow', readonly: false, formconfigs: {allowedshapes: ['rect']},
             showViewToggle: true,
         });
         expect(config.getString('known')).toBe('Known');
@@ -68,7 +68,7 @@ describe('question attempt adapter', () => {
     test('an empty answer and a broken configuration still give an editor', () => {
         document.getElementById('value').value = '';
         init('editor', 'value', 'conceptmap', false, '{broken');
-        expect(mountValue.mock.calls[0][1]).toMatchObject({value: '', formconfig: undefined});
+        expect(mountValue.mock.calls[0][1]).toMatchObject({value: '', formconfigs: undefined});
     });
 
     test('nothing happens when the question is not on the page', () => {

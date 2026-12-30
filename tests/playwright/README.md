@@ -49,6 +49,14 @@ For a release-candidate run, either merge the matching mod_vimipad first, or pin
 `VIMIPAD_REF` (workflow input or the `VIMIPAD_REF` variable) to a tag/SHA that
 provides the required build.
 
+## Every map looks the same everywhere (reference.spec.ts)
+
+The maps, what has to be seen and the comparison are those of mod_vimipad, in `tests/fixtures/representation/`.
+
+| Story | Checks |
+|---|---|
+| M1 | 20 answers in an attempt that is resumed, tidied up and taken back, and all of them on one page in the review |
+
 ## Accessibility (a11y.spec.ts)
 
 | Story | Checks |

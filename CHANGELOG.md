@@ -6,6 +6,19 @@ incremental release numbers.
 
 
 
+## 1.2.0-dev, build 2026123002
+
+Needs mod_vimipad 2026123002. A state for development, not for real use.
+
+### Changed
+- The canvas has no end, and tidying up works for the whole map or a part of it, gently or anew. Two buttons show the whole map
+  or bring back the regular size of 100 %, in the review as well. (#18)
+- An answer is drawn by its own diagram form, also if the question has another one by now. (#18)
+- The review no longer shows greyed-out buttons for changes. (#18)
+
+### Build and tests
+- A browser story follows the 20 reference maps of mod_vimipad through an attempt and the review. (#18)
+
 ## 1.2.0-dev, build 2026123000
 
 A state for development, not for real use.
