@@ -68,14 +68,38 @@ class qtype_vimipad_question extends question_graded_automatically {
     }
 
     /**
+     * The answer as Moodle has stored it, byte for byte. Everything here looks at this one: what it is worth,
+     * what is shown and what is said about it. Spaces around a map count towards its size.
+     *
+     * @param array $response The response.
+     * @return string '' if there is none, or nothing but spaces.
+     */
+    private static function answer_of(array $response): string {
+        $answer = (string) ($response['answer'] ?? '');
+        return trim($answer) === '' ? '' : $answer;
+    }
+
+    /**
+     * Whether a response has nothing in it: no map, or one from which everything was deleted.
+     *
+     * @param array $response The response.
+     * @return bool
+     */
+    private static function is_blank(array $response): bool {
+        $answer = self::answer_of($response);
+        // One that is too large is not decoded.
+        return $answer === '' || (strlen($answer) <= \mod_vimipad\api\value::MAX_BYTES
+            && \qtype_vimipad\local\scorer::is_empty($answer));
+    }
+
+    /**
      * A response is complete once a non-empty map has been provided.
      *
      * @param array $response The response to check.
      * @return bool
      */
     public function is_complete_response(array $response) {
-        $answer = isset($response['answer']) ? trim((string) $response['answer']) : '';
-        if ($answer === '' || \qtype_vimipad\local\scorer::is_empty($answer)) {
+        if (self::is_blank($response)) {
             return false;
         }
         // The attempt POST is forgeable, so a response only counts once it
@@ -83,7 +107,7 @@ class qtype_vimipad_question extends question_graded_automatically {
         // limits, structurally sound, in this question's profile, and using only
         // the shapes the question permits. Anything else is not a map this
         // question can store or grade.
-        return \mod_vimipad\api\value::is_valid($answer, $this->profile ?: null, $this->allowed_shapes());
+        return \mod_vimipad\api\value::is_valid(self::answer_of($response), $this->profile ?: null, $this->allowed_shapes());
     }
 
     /**
@@ -130,8 +154,7 @@ class qtype_vimipad_question extends question_graded_automatically {
         if ($this->is_complete_response($response)) {
             return '';
         }
-        $answer = isset($response['answer']) ? trim((string) $response['answer']) : '';
-        if ($answer !== '' && !\qtype_vimipad\local\scorer::is_empty($answer)) {
+        if (!self::is_blank($response)) {
             // Present but rejected by the map policy.
             return get_string('invalidmap', 'qtype_vimipad');
         }
@@ -163,7 +186,9 @@ class qtype_vimipad_question extends question_graded_automatically {
         if (!isset($response['answer'])) {
             return null;
         }
-        $counts = \qtype_vimipad\local\scorer::counts((string)$response['answer']);
+        // What cannot be shown has no concepts here either.
+        $answer = self::answer_of($response);
+        $counts = \qtype_vimipad\local\scorer::counts($this->is_readable($answer) ? $answer : '');
         return get_string('responsesummary', 'qtype_vimipad', (object)[
             'nodes' => $counts['nodes'],
             'relations' => $counts['relations'],

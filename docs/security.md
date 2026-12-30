@@ -16,6 +16,9 @@ What users cannot expect
 
 * The review option "Right answer" does not show the reference map. Reports name the number of its concepts and relations only.
 * Moodle stores every answer that is sent, before the question can refuse it. The size of a request is limited by the server only (`post_max_size`).
+* What counts is the answer as it is stored, with any spaces around the map. Up to 5,242,880 bytes it is shown and marked. Beyond that, or if it is no map, it gets no mark, and a message says so.
+* While somebody is working, the editor then has the last answer that can be shown, no matter whether it was sent or saved by Moodle in between. If the learner had emptied the answer after that, it stays empty. A review never shows an earlier answer instead.
+* An answer of nothing but spaces is an empty one. That is no fault. A map that breaks a rule of the question, such as another diagram type, is shown so that it can be corrected, but gets no mark.
 * The mark compares words and connections. It does not understand them. A teacher can change it.
 
 Likely threats, and what stands against them

@@ -6,6 +6,19 @@ incremental release numbers.
 
 
 
+## 1.2.0-dev, build 2026123000
+
+A state for development, not for real use.
+
+### Fixed
+- Size, display, message and points of an answer all go by the same value now, the one that Moodle has stored. Spaces
+  around a map count towards the limit of 5 MB. Before, an answer that only spaces made too large got its points, but
+  was not shown, and nothing said why. (#17)
+- An answer of nothing but spaces is an empty one, whatever its size. (#17)
+- Whoever had emptied their answer got an earlier map back if something that cannot be shown was stored after that. The
+  answer stays empty now. (#17)
+- The summary for reports counts no concepts in an answer that cannot be shown. (#17)
+
 ## 1.2.0-dev, build 2026122907
 
 No changes to the plugin itself. A state for development, not for real use.

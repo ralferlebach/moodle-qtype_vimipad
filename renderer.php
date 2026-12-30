@@ -56,7 +56,9 @@ class qtype_vimipad_renderer extends qtype_renderer {
 
         // Moodle stores whatever is sent, before the question can refuse it. What is no map does not go to the
         // page. Whoever is still working gets their last one that can be shown, a review shows none.
-        $unreadable = trim($current) !== '' && !$question->is_readable($current);
+        // Nothing but spaces is no map either, but it is no fault: the answer is empty, and stays so.
+        $current = trim($current) === '' ? '' : $current;
+        $unreadable = $current !== '' && !$question->is_readable($current);
         $shown = $unreadable ? ($readonly ? '' : $this->last_readable($qa)) : $current;
 
         // The hidden value field carries the serialised map. It only submits when
@@ -116,6 +118,8 @@ class qtype_vimipad_renderer extends qtype_renderer {
     /**
      * The last answer in an attempt that can be shown as a map.
      *
+     * If the learner has emptied the answer since then, that is what they get.
+     *
      * @param question_attempt $qa The question attempt.
      * @return string The map, or '' if there is none.
      */
@@ -123,8 +127,14 @@ class qtype_vimipad_renderer extends qtype_renderer {
         /** @var qtype_vimipad_question $question */
         $question = $qa->get_question();
         foreach ($qa->get_reverse_step_iterator() as $step) {
+            if (!$step->has_qt_var('answer')) {
+                continue;
+            }
             $answer = (string) $step->get_qt_var('answer');
-            if (trim($answer) !== '' && $question->is_readable($answer)) {
+            if (trim($answer) === '') {
+                return '';
+            }
+            if ($question->is_readable($answer)) {
                 return $answer;
             }
         }

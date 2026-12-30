@@ -220,6 +220,118 @@ final class response_limit_test extends \qbehaviour_walkthrough_test_base {
     }
 
     /**
+     * Answers with spaces around the map. They count towards the size, and stay where they are.
+     *
+     * @return array
+     */
+    public static function space_provider(): array {
+        return [
+            'behind, just permitted' => [0, 9, true], 'in front and behind, just permitted' => [5, 4, true],
+            'behind, a byte too many' => [0, 10, false], 'in front, a byte too many' => [10, 0, false],
+        ];
+    }
+
+    /**
+     * Storing, showing, the message and the points all go by the same size, that of what is stored.
+     *
+     * @dataProvider space_provider
+     * @param int $front How many spaces are in front of the map.
+     * @param int $behind How many are behind.
+     * @param bool $fits Whether that is permitted.
+     */
+    public function test_spaces_at_the_limit(int $front, int $behind, bool $fits): void {
+        $this->begin();
+        $good = $this->answer();
+        $answer = str_repeat(' ', $front) . $this->answer(value::MAX_BYTES - 9) . str_repeat("\n", $behind);
+        $this->assertSame($fits, strlen($answer) <= value::MAX_BYTES);
+        $message = get_string('invalidmap', 'qtype_vimipad');
+        $question = $this->quba->get_question($this->slot);
+        $this->assertSame($fits, $question->is_complete_response(['answer' => $answer]));
+        $this->assertSame($fits, $question->is_readable($answer));
+        $this->assertSame($fits ? '' : $message, $question->get_validation_error(['answer' => $answer]));
+        $summary = fn(int $nodes): string => get_string('responsesummary', 'qtype_vimipad', (object) [
+            'nodes' => $nodes, 'relations' => (int) ($nodes > 0),
+        ]);
+        $this->assertSame($summary($fits ? 2 : 0), $question->summarise_response(['answer' => $answer]));
+
+        $this->process_submission(['answer' => $good]);
+        $this->process_submission(['answer' => $answer]);
+        $this->assertTrue([$good, $answer] === $this->reopen());
+        $this->check_current_state($fits ? question_state::$complete : question_state::$todo);
+        [$page, $value] = $this->show(false);
+        $this->assertTrue(($fits ? $answer : $good) === $value);
+        $this->assertSame(!$fits, str_contains($page, $message));
+
+        $this->process_submission(['-finish' => 1]);
+        $stored = $this->reopen();
+        $this->assertTrue([$good, $answer] === $stored);
+        $this->check_current_state($fits ? question_state::$gradedright : question_state::$gaveup);
+        $this->check_current_mark($fits ? 1 : null);
+        [$page, $value] = $this->show(true);
+        $this->assertTrue(($fits ? $answer : '') === $value);
+        $this->assertSame(!$fits, str_contains($page, $message));
+    }
+
+    /**
+     * Answers without anything in them.
+     *
+     * @return array
+     */
+    public static function empty_provider(): array {
+        $map = '{"profile":"conceptmap","nodes":[],"relations":[],"containers":[]}';
+        return ['nothing' => ['', ''], 'spaces' => [" \n ", ''], 'more spaces than fit' => [null, ''],
+            'a map without concepts' => [$map, $map]];
+    }
+
+    /**
+     * Whoever empties their answer does not get an earlier one back, neither at once nor after something that cannot
+     * be shown. That is no fault either, and a map that follows counts.
+     *
+     * @dataProvider empty_provider
+     * @param string|null $empty The answer, or null for spaces that are a byte too many.
+     * @param string $shown What the editor gets.
+     */
+    public function test_emptied_answer(?string $empty, string $shown): void {
+        $this->begin();
+        $empty ??= str_repeat(' ', value::MAX_BYTES + 1);
+        $good = $this->answer();
+        $bad = '{"profile":"conceptmap","nodes":[}';
+        $message = get_string('invalidmap', 'qtype_vimipad');
+        $question = $this->quba->get_question($this->slot);
+        $this->assertFalse($question->is_complete_response(['answer' => $empty]));
+        $this->assertSame(get_string('pleasedrawmap', 'qtype_vimipad'), $question->get_validation_error(['answer' => $empty]));
+
+        $this->process_submission(['answer' => $good]);
+        $this->process_submission(['answer' => $empty]);
+        $this->assertTrue([$good, $empty] === $this->reopen());
+        $this->check_current_state(question_state::$todo);
+        [$page, $value] = $this->show(false);
+        $this->assertSame($shown, $value);
+        $this->assertStringNotContainsString($message, $page);
+
+        $this->process_submission(['answer' => $bad]);
+        $this->assertTrue([$good, $empty, $bad] === $this->reopen());
+        [$page, $value] = $this->show(false);
+        $this->assertSame($shown, $value);
+        $this->assertStringContainsString($message, $page);
+
+        $this->process_submission(['answer' => $good]);
+        $this->reopen();
+        $this->check_current_state(question_state::$complete);
+        $this->assertSame($good, $this->show(false)[1]);
+
+        // Handed in empty, there are no points, and the review shows none of the earlier ones.
+        $this->process_submission(['answer' => $empty]);
+        $this->process_submission(['-finish' => 1]);
+        $this->assertTrue([$good, $empty, $bad, $good, $empty] === $this->reopen());
+        $this->check_current_state(question_state::$gaveup);
+        $this->check_current_mark(null);
+        [$page, $value] = $this->show(true);
+        $this->assertSame($shown, $value);
+        $this->assertStringNotContainsString($message, $page);
+    }
+
+    /**
      * A map that breaks a rule of the question can be shown, and stays so that it can be corrected.
      */
     public function test_answer_against_the_rules(): void {
