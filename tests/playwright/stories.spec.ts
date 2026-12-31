@@ -125,6 +125,19 @@ test.describe('qtype_vimipad - drawing an answer', () => {
         for (const n of answer.nodes) {
             expect(n.stableid).toMatch(/^node_[0-9a-f]{12}$/);
         }
+
+        // A copy lies on nothing either, and every place is in the answer.
+        await node(first).click();
+        await page.locator('.vimipad-node-dock').getByRole('button', {name: 'Duplicate node'}).click();
+        const copies = page.locator('.vimipad-canvas-node', {hasText: first});
+        await expect(copies).toHaveCount(2);
+        const boxes = await Promise.all([copies.nth(0), copies.nth(1), node(second)].map(async one => (await one.boundingBox())!));
+        boxes.forEach((a, i) => boxes.slice(i + 1).forEach(b => {
+            expect(a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height).toBe(false);
+        }));
+        const after = JSON.parse(await page.locator(`[id="${valueId}"]`).inputValue());
+        expect(Object.keys(JSON.parse(after.layoutjson).pos)).toEqual(
+            expect.arrayContaining(after.nodes.slice(-3).map((n: {stableid: string}) => n.stableid)));
     });
 
     // Guards the regression where every drag was refused before it began.
