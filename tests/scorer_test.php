@@ -155,4 +155,20 @@ final class scorer_test extends \advanced_testcase {
         // With relations in the solution they are needed as before.
         $this->assertEqualsWithDelta(0.4, scorer::score($solution, $related, 0, 0), 0.0001);
     }
+
+    /**
+     * An empty reference map is nothing to compare with, so a teacher has to look at the answer.
+     *
+     * @return void
+     */
+    public function test_empty_reference(): void {
+        $this->resetAfterTest();
+        $empty = '{"profile":"conceptmap","nodes":[],"relations":[]}';
+        $answer = '{"profile":"conceptmap","nodes":[{"stableid":"a","label":"A"}],"relations":[]}';
+        $this->assertNull(scorer::score($answer, $empty, 0, 0));
+        $this->assertSame(1.0, scorer::score($answer, $answer, 0, 0));
+        \question_bank::get_qtype('vimipad');
+        $this->assertSame('referencemapinvalid', \qtype_vimipad::problem('conceptmap', [], $empty));
+        $this->assertNull(\qtype_vimipad::problem('conceptmap', [], $answer));
+    }
 }

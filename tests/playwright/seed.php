@@ -135,7 +135,7 @@ $module = $DB->get_record('modules', ['name' => 'quiz'], '*', MUST_EXIST);
 // subnet, the review-option bitmasks and the timing fields). add_moduleinfo()
 // does not fill them in, so they must be supplied explicitly or the insert
 // aborts the transaction with a not-null violation.
-$created = add_moduleinfo((object) [
+$quizsettings = (object) [
     'modulename' => 'quiz', 'module' => $module->id, 'course' => $course->id, 'section' => 1,
     'visible' => 1, 'name' => 'Water quiz', 'intro' => '', 'introformat' => FORMAT_HTML,
     'preferredbehaviour' => 'deferredfeedback', 'attempts' => 0, 'grade' => 100,
@@ -152,7 +152,8 @@ $created = add_moduleinfo((object) [
     'reviewattempt' => 69904, 'reviewcorrectness' => 4368, 'reviewmarks' => 4368,
     'reviewspecificfeedback' => 4368, 'reviewgeneralfeedback' => 4368,
     'reviewrightanswer' => 4368, 'reviewoverallfeedback' => 4368,
-], $course);
+];
+$created = add_moduleinfo(clone $quizsettings, $course);
 $quizcmid = (int) $created->coursemodule;
 $quiz = $DB->get_record('quiz', ['id' => $created->instance], '*', MUST_EXIST);
 quiz_add_quiz_question($question->id, $quiz, 0, 1);
@@ -175,10 +176,56 @@ $DB->update_record('quiz', (object) $review);
 
 $quizpath = '/mod/quiz/view.php?id=' . $quizcmid;
 
+// The reference maps of ViMi Pad, which every way to the screen is compared with.
+$referencedir = realpath($CFG->dirroot . '/mod/vimipad/tests/fixtures/representation');
+$references = json_decode(file_get_contents($referencedir . '/maps.json'));
+// A quiz with a question for each of them, and an attempt that is under way with the maps as answers.
+$settings = (array) $quizsettings;
+$settings['name'] = 'Reference quiz';
+$referencequiz = add_moduleinfo((object) $settings, $course);
+$quizrecord = $DB->get_record('quiz', ['id' => $referencequiz->instance], '*', MUST_EXIST);
+$usage = question_engine::make_questions_usage_by_activity('mod_quiz', context_module::instance($referencequiz->coursemodule));
+$usage->set_preferred_behaviour('deferredfeedback');
+$layout = [];
+foreach ($references as $i => $map) {
+    $entry = (object) ['questioncategoryid' => $category->id, 'idnumber' => null, 'ownerid' => $teacher->id];
+    $entry->id = $DB->insert_record('question_bank_entries', $entry);
+    $copy = clone $question;
+    unset($copy->id);
+    $copy->name = 'Reference ' . $map->id;
+    $copy->stamp = make_unique_id_code();
+    $copy->id = $DB->insert_record('question', $copy);
+    $DB->insert_record('question_versions', (object) [
+        'questionbankentryid' => $entry->id, 'version' => 1, 'questionid' => $copy->id, 'status' => 'ready',
+    ]);
+    $DB->insert_record('qtype_vimipad_options', (object) [
+        'questionid' => $copy->id, 'profile' => $map->profile, 'allowedshapes' => '', 'referencemap' => null,
+        'minnodes' => 0, 'minrelations' => 0,
+    ]);
+    quiz_add_quiz_question($copy->id, $quizrecord, $i + 1, 1);
+    $slot = $usage->add_question(question_bank::load_question($copy->id), 1);
+    $usage->start_question($slot);
+    $usage->process_action($slot, ['answer' => json_encode($map->stored)]);
+    $layout[] = $slot . ',0';
+}
+question_engine::save_questions_usage_by_activity($usage);
+\mod_quiz\quiz_settings::create($quizrecord->id)->get_grade_calculator()->recompute_quiz_sumgrades();
+$DB->update_record('quiz', (object) (['id' => $quizrecord->id] + $review));
+$referenceattempt = $DB->insert_record('quiz_attempts', (object) [
+    'quiz' => $quizrecord->id, 'userid' => $student->id, 'attempt' => 1, 'uniqueid' => $usage->get_id(),
+    'layout' => implode(',', $layout), 'currentpage' => 0, 'preview' => 0, 'state' => 'inprogress', 'timestart' => $now,
+    'timefinish' => 0, 'timemodified' => $now,
+]);
+
+echo "export VIMIPAD_REFERENCE_DIR='{$referencedir}'\n";
+echo "export VIMIQTYPE_REFERENCE_ATTEMPT='{$referenceattempt}'\n";
+echo "export VIMIQTYPE_REFERENCE_CMID='{$referencequiz->coursemodule}'\n";
 echo "export VIMIQTYPE_BASE_URL='{$CFG->wwwroot}'\n";
 echo "export VIMIQTYPE_QUIZ_PATH='{$quizpath}'\n";
 echo "export VIMIQTYPE_QUIZ_CMID='{$quizcmid}'\n";
 echo "export VIMIQTYPE_BANK_PATH='{$bankpath}'\n";
+echo "export VIMIQTYPE_QUESTION_ID='{$question->id}'\n";
+echo "export VIMIQTYPE_BANK_CMID='" . (isset($bank) ? (int) $bank->id : 0) . "'\n";
 echo "export VIMIQTYPE_COURSE_ID='{$course->id}'\n";
 echo "export VIMIQTYPE_TEACHER='{$teacher->username}'\n";
 echo "export VIMIQTYPE_TEACHER_PASS='Vimi!qt_T1'\n";

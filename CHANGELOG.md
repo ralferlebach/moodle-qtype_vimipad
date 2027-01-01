@@ -6,6 +6,100 @@ incremental release numbers.
 
 
 
+## 1.2.0-dev, build 2027010100
+
+Needs mod_vimipad 2027010100. A state for development, not for real use.
+
+### Changed
+- In an answer, the copy of a concept stays in the containers of its original. If they are full, there is no copy but a message. This comes with
+  mod_vimipad, and a browser story tests it here as well. (ralferlebach/moodle-mod_vimipad#60)
+
+## 1.2.0-dev, build 2026123100
+
+Needs mod_vimipad 2026123100. A state for development, not for real use.
+
+### Changed
+- In an answer, new and copied concepts get a free place. (ralferlebach/moodle-mod_vimipad#60)
+
+## 1.2.0-dev, build 2026123002
+
+Needs mod_vimipad 2026123002. A state for development, not for real use.
+
+### Changed
+- The canvas has no end, and tidying up works for the whole map or a part of it, gently or anew. Two buttons show the whole map
+  or bring back the regular size of 100 %, in the review as well. (#18)
+- An answer is drawn by its own diagram form, also if the question has another one by now. (#18)
+- The review no longer shows greyed-out buttons for changes. (#18)
+
+### Build and tests
+- A browser story follows the 20 reference maps of mod_vimipad through an attempt and the review. (#18)
+
+## 1.2.0-dev, build 2026123000
+
+A state for development, not for real use.
+
+### Fixed
+- Size, display, message and points of an answer all go by the same value now, the one that Moodle has stored. Spaces
+  around a map count towards the limit of 5 MB. Before, an answer that only spaces made too large got its points, but
+  was not shown, and nothing said why. (#17)
+- An answer of nothing but spaces is an empty one, whatever its size. (#17)
+- Whoever had emptied their answer got an earlier map back if something that cannot be shown was stored after that. The
+  answer stays empty now. (#17)
+- The summary for reports counts no concepts in an answer that cannot be shown. (#17)
+
+## 1.2.0-dev, build 2026122907
+
+No changes to the plugin itself. A state for development, not for real use.
+
+### Build and tests
+- A test for answers that Moodle saves by itself in between: one that is too large or broken does not get into the page. (#17)
+
+## 1.2.0-dev, build 2026122906
+
+A state for development, not for real use.
+
+### Fixed
+- An answer that is too large or no map at all does not get into the page any more. Moodle stores such answers
+  before the question can refuse them. Whoever is still working gets a message and their last map that can be
+  shown, a review shows the message. There were no points for such answers before, and there are none now. (#17)
+
+### Build and tests
+- Tests with stored attempts for answers of the permitted size, one byte more, and for broken ones. (#17)
+
+## 1.2.0-dev, build 2026122905
+
+No changes to the plugin itself. A state for development, not for real use.
+
+### Documentation
+- GOVERNANCE.md says who decides, who has which role and who has access. CODE_OF_CONDUCT.md says how
+  people treat each other here. (mod_vimipad #32)
+- Commits have to be signed off, see CONTRIBUTING.md. It also says how dependencies are chosen. (mod_vimipad #32)
+- docs/architecture.md describes the parts and interfaces, docs/security.md what is protected and how.
+- The README has a quick start and says how to verify a download.
+
+### Build and tests
+- A release is signed: a statement by Sigstore says from which commit and by which workflow the ZIP was
+  built. (mod_vimipad #32)
+
+## 1.1.1, build 2026122904
+
+A maintenance release after an external review. Works with mod_vimipad from build 2026122800.
+
+### Fixed
+- A new version of a question keeps the reference map of the question that Moodle has opened
+  for editing. A copy takes the right to see the question it is made from. The question type
+  relied on what the form said before. (#15)
+- A map from which everything has been deleted again is no answer. It got points: all of them in
+  a question without minimum numbers, half of them in one with a single minimum number. Attempts
+  that are finished keep their points until somebody regrades them.
+- An empty reference map is refused, and an answer is not compared with one. Every answer got
+  no points. A question that has one asks a teacher to grade.
+
+### Build and tests
+- Browser stories for a map from which everything has been deleted, and for the preview.
+- Tests for the rights on reference maps, through the page of Moodle and without it.
+- Updates of the test tools and the GitHub actions.
+
 ## 1.1.0, build 2026122800
 
 The first stable release after 1.0.0. The entries below, from "1.1.0-dev", say in detail what

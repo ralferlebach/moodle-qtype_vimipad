@@ -49,17 +49,24 @@ class qtype_vimipad_renderer extends qtype_renderer {
         $inputname = $qa->get_qt_field_name('answer');
         $inputid = $inputname . '_value';
         $containerid = $inputname . '_editor';
-        $current = $qa->get_last_qt_var('answer', '');
+        $current = (string) $qa->get_last_qt_var('answer', '');
 
         $profile = $question->profile;
         $readonly = !empty($options->readonly);
+
+        // Moodle stores whatever is sent, before the question can refuse it. What is no map does not go to the
+        // page. Whoever is still working gets their last one that can be shown, a review shows none.
+        // Nothing but spaces is no map either, but it is no fault: the answer is empty, and stays so.
+        $current = trim($current) === '' ? '' : $current;
+        $unreadable = $current !== '' && !$question->is_readable($current);
+        $shown = $unreadable ? ($readonly ? '' : $this->last_readable($qa)) : $current;
 
         // The hidden value field carries the serialised map. It only submits when
         // the attempt is editable; a read-only display still seeds the editor.
         $inputattrs = [
             'type' => 'hidden',
             'id' => $inputid,
-            'value' => (string) $current,
+            'value' => $shown,
         ];
         if (!$readonly) {
             $inputattrs['name'] = $inputname;
@@ -83,7 +90,7 @@ class qtype_vimipad_renderer extends qtype_renderer {
             ['class' => 'qtype_vimipad_response ablock']
         );
 
-        if (!$readonly && $qa->get_state() == question_state::$invalid) {
+        if ($unreadable || (!$readonly && $qa->get_state() == question_state::$invalid)) {
             $out .= html_writer::nonempty_tag(
                 'div',
                 $question->get_validation_error(['answer' => $current]),
@@ -92,20 +99,46 @@ class qtype_vimipad_renderer extends qtype_renderer {
         }
 
         $this->preload_editor_strings();
-        $config = \mod_vimipad\profile\profiles::form_config($profile);
+        // An answer keeps the form in which it was drawn, also if the question has another one by now.
+        $configs = \mod_vimipad\profile\profiles::form_configs($profile, $shown);
         // Restrict the editor's palette to the shapes the question allows, so the
         // UI matches what is_complete_response() will actually accept. The server
         // check remains authoritative; this only avoids offering a dead choice.
         $allowedshapes = $question->allowed_shapes();
         if (!empty($allowedshapes)) {
-            $config['allowedshapes'] = array_values($allowedshapes);
+            $configs[$profile]['allowedshapes'] = array_values($allowedshapes);
         }
-        $formconfig = json_encode($config);
         $this->page->requires->js_call_amd('qtype_vimipad/attempt', 'init', [
-            $containerid, $inputid, $profile, $readonly, $formconfig,
+            $containerid, $inputid, $profile, $readonly, json_encode($configs),
         ]);
 
         return $out;
+    }
+
+    /**
+     * The last answer in an attempt that can be shown as a map.
+     *
+     * If the learner has emptied the answer since then, that is what they get.
+     *
+     * @param question_attempt $qa The question attempt.
+     * @return string The map, or '' if there is none.
+     */
+    private function last_readable(question_attempt $qa): string {
+        /** @var qtype_vimipad_question $question */
+        $question = $qa->get_question();
+        foreach ($qa->get_reverse_step_iterator() as $step) {
+            if (!$step->has_qt_var('answer')) {
+                continue;
+            }
+            $answer = (string) $step->get_qt_var('answer');
+            if (trim($answer) === '') {
+                return '';
+            }
+            if ($question->is_readable($answer)) {
+                return $answer;
+            }
+        }
+        return '';
     }
 
     /**

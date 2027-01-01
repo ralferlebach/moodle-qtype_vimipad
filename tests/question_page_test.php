@@ -224,6 +224,12 @@ final class question_page_test extends \qbehaviour_walkthrough_test_base {
             $this->assertEquals($before, $DB->get_records('qtype_vimipad_options'), $error);
         }
 
+        // The form for this question, as Moodle's page makes it.
+        $edited = \question_bank::load_question_data($question->id);
+        $edited->formoptions = (object) ['canedit' => true, 'canmove' => true, 'cansaveasnew' => true, 'repeatelements' => true];
+        $edited->beingcopied = false;
+        $contexts = new \core_question\local\bank\question_edit_contexts($context);
+        $form = $type->create_editing_form('question.php', $edited, $category, $contexts, true);
         $data = ['id' => $question->id, 'category' => '1,1', 'name' => 'x', 'questiontext' => ['text' => 'x'],
             'defaultmark' => 1, 'generalfeedback' => ['text' => ''], 'allowedshapes' => []];
         $this->assertSame([], $form->validation(['profile' => 'conceptmap'] + $data, []));
@@ -439,5 +445,59 @@ final class question_page_test extends \qbehaviour_walkthrough_test_base {
      */
     private function category_course(): int {
         return (int) \context::instance_by_id($this->category->contextid)->get_course_context()->instanceid;
+    }
+
+    /**
+     * The reference maps of ViMi Pad, one for every form and some special ones.
+     *
+     * @return array[] The stored maps as JSON.
+     */
+    public static function reference_maps(): array {
+        global $CFG;
+        $maps = json_decode(file_get_contents($CFG->dirroot . '/mod/vimipad/tests/fixtures/representation/maps.json'));
+        return array_column(array_map(static fn(\stdClass $map): array => [$map->id, [json_encode($map->stored)]], $maps), 1, 0);
+    }
+
+    /**
+     * An answer goes through the attempt as it is, up to the review, and is drawn by the rules of its own form.
+     *
+     * @dataProvider reference_maps
+     * @param string $map The map as JSON.
+     */
+    public function test_an_answer_stays_what_it_is(string $map): void {
+        global $PAGE;
+        $this->resetAfterTest();
+        $question = \test_question_maker::make_question('vimipad');
+        $question->allowedshapes = 'rect';
+        $this->start_attempt_at_question($question, 'deferredfeedback', 10);
+        $this->process_submission(['answer' => $map]);
+        $shown = function () use ($map): void {
+            $this->render();
+            $page = new \DOMDocument();
+            $page->loadHTML('<?xml encoding="utf-8"?>' . $this->currentoutput, LIBXML_NOERROR);
+            $values = [];
+            foreach ($page->getElementsByTagName('input') as $input) {
+                $values[] = $input->getAttribute('value');
+            }
+            $this->assertContains($map, $values);
+        };
+        $shown();
+        $this->finish();
+        $shown();
+        $this->assertSame($map, $this->quba->get_question_attempt($this->slot)->get_last_qt_var('answer'));
+        $profile = json_decode($map)->profile;
+        $calls = new \ReflectionProperty(\page_requirements_manager::class, 'amdjscode');
+        $calls = array_values(array_filter(
+            $calls->getValue($PAGE->requires),
+            static fn(string $js): bool => str_contains($js, 'qtype_vimipad/attempt')
+        ));
+        $this->assertCount(2, $calls);
+        foreach ($calls as $call) {
+            $this->assertSame(1, preg_match('/init\((.*?)\);/s', $call, $found));
+            $configs = json_decode(json_decode("[$found[1]]")[4], true);
+            $this->assertSame($profile, $configs[$profile]['profile']);
+            // The question restricts the shapes of its own form.
+            $this->assertSame(['rect'], $configs[$question->profile]['allowedshapes']);
+        }
     }
 }

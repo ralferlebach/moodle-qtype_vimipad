@@ -101,15 +101,34 @@ class qtype_vimipad extends question_type {
      * Save a question.
      *
      * Moodle makes a new question of every edit and of every copy. The form does not
-     * send the stored reference map along, so remember which question it came from.
+     * send the stored reference map along, so it is taken from the question before the change.
      *
      * @param object $question The question before the change.
      * @param object $form The submitted form data.
      * @return object The saved question.
      */
     public function save_question($question, $form) {
-        $form->referencesource = (int) ($form->id ?? 0) ?: (int) ($question->id ?? 0);
+        $form->referencemap ??= self::reference_to_keep((int) ($question->id ?? 0), (int) ($form->id ?? 0));
         return parent::save_question($question, $form);
+    }
+
+    /**
+     * The reference map that a new version or a copy inherits.
+     *
+     * The solution is not for everybody. Moodle has loaded the question that is edited and
+     * checked the rights on it, so this one counts, whatever the form says. For a copy Moodle
+     * removes this connection, and only the form still says where it comes from. That is a
+     * claim, so the same right is needed here that Moodle asks for to save a copy.
+     *
+     * @param int $edited The question that Moodle has loaded, or 0 for a copy or a new question.
+     * @param int $claimed The question that the form names, or 0.
+     * @return string The map, or '' for none.
+     */
+    private static function reference_to_keep(int $edited, int $claimed): string {
+        if ($edited === 0 && $claimed !== 0 && !question_has_capability_on($claimed, 'edit')) {
+            question_require_capability_on($claimed, 'view');
+        }
+        return self::stored_reference($edited ?: $claimed);
     }
 
     /**
@@ -128,10 +147,8 @@ class qtype_vimipad extends question_type {
         $shapes = self::shape_list($formdata->allowedshapes ?? '');
         $reference = self::reference_to_store(
             (int) ($formdata->referencemapfile ?? 0),
-            // An import has the map in the data, and an edit keeps the one that is stored.
-            (string) ($formdata->referencemap ?? self::stored_reference(
-                (int) ($formdata->referencesource ?? 0) ?: (int) ($formdata->id ?? 0)
-            ))
+            // An import and save_question() have put the map into the data. Otherwise the question keeps its own.
+            (string) ($formdata->referencemap ?? self::stored_reference((int) ($formdata->id ?? 0)))
         );
         $problem = self::problem($formdata->profile, $shapes, $reference);
         if ($problem !== null) {
@@ -180,7 +197,11 @@ class qtype_vimipad extends question_type {
         if ($reference === '') {
             return null;
         }
-        if ($reference === null || !\mod_vimipad\api\value::is_valid($reference)) {
+        // Nothing can be compared with an empty map: every answer would get no points.
+        if (
+            $reference === null || !\mod_vimipad\api\value::is_valid($reference)
+                || \qtype_vimipad\local\scorer::is_empty($reference)
+        ) {
             return 'referencemapinvalid';
         }
         return \mod_vimipad\api\value::is_valid($reference, $profile, $shapes) ? null : 'referencemapincompatible';

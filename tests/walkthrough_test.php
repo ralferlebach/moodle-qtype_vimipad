@@ -142,4 +142,26 @@ final class walkthrough_test extends \qbehaviour_walkthrough_test_base {
         $this->check_current_state(question_state::$gaveup);
         $this->check_current_mark(null);
     }
+
+    /**
+     * Deleting everything again is the same as not having begun, whatever the question asks for.
+     *
+     * @return void
+     */
+    public function test_deferredfeedback_emptied_map_is_gaveup(): void {
+        foreach ([[0, 0], [2, 0], [0, 1]] as [$nodes, $relations]) {
+            $q = \test_question_maker::make_question('vimipad', 'structural');
+            [$q->minnodes, $q->minrelations] = [$nodes, $relations];
+            $this->start_attempt_at_question($q, 'deferredfeedback', 1);
+
+            $this->process_submission(['answer' => $this->map(2, 1)]);
+            $this->check_current_state(question_state::$complete);
+            $this->process_submission(['answer' => $this->map(0, 0)]);
+            $this->check_current_state(question_state::$todo);
+            $this->process_submission(['-finish' => 1]);
+
+            $this->check_current_state(question_state::$gaveup);
+            $this->check_current_mark(null);
+        }
+    }
 }

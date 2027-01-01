@@ -25,8 +25,14 @@ export interface QtypeEnv {
     quizCmid: string;
     /** The question bank of the course. */
     bankPath: string;
+    /** The preview of the question in the bank. */
+    previewPath: string;
     teacher: TestUser;
     student: TestUser;
+    /** The folder of the reference maps, and the attempt that has them as answers. */
+    referenceDir: string;
+    referenceAttempt: string;
+    referenceCmid: string;
     /** Another student of the course, for the question what others can see. */
     other: TestUser;
 }
@@ -49,6 +55,13 @@ export function readEnv(): QtypeEnv {
         quizPath: need('VIMIQTYPE_QUIZ_PATH'),
         quizCmid: need('VIMIQTYPE_QUIZ_CMID'),
         bankPath: need('VIMIQTYPE_BANK_PATH'),
+        // Since Moodle 5.0 the bank is an activity, before it belonged to the course.
+        previewPath: `/question/bank/previewquestion/preview.php?id=${need('VIMIQTYPE_QUESTION_ID')}`
+            + (Number(process.env.VIMIQTYPE_BANK_CMID) > 0
+                ? `&cmid=${process.env.VIMIQTYPE_BANK_CMID}` : `&courseid=${need('VIMIQTYPE_COURSE_ID')}`),
+        referenceDir: need('VIMIPAD_REFERENCE_DIR'),
+        referenceAttempt: need('VIMIQTYPE_REFERENCE_ATTEMPT'),
+        referenceCmid: need('VIMIQTYPE_REFERENCE_CMID'),
         teacher: {
             username: need('VIMIQTYPE_TEACHER'),
             password: need('VIMIQTYPE_TEACHER_PASS'),
@@ -100,4 +113,11 @@ export async function scriptsReady(page: import('@playwright/test').Page): Promi
         const pending = (window as unknown as {M?: {util?: {pending_js?: unknown[]}}}).M?.util?.pending_js;
         return document.readyState === 'complete' && Array.isArray(pending) && pending.length === 0;
     }, undefined, {timeout: 30_000});
+}
+
+/** A reference map of ViMi Pad, and how to compare a drawing with it. See its tests/fixtures/representation/browser.js. */
+export interface ReferenceMap {id: string; profile: string; stored: {nodes: object[]}}
+export interface Reference {
+    maps: ReferenceMap[];
+    deviationsOf: (svg: import('@playwright/test').Locator, map: ReferenceMap, suite: string, path: string) => Promise<string[]>;
 }

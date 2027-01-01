@@ -90,6 +90,28 @@ final class response_policy_test extends \advanced_testcase {
     }
 
     /**
+     * A map with nothing in it is no answer, and the message asks for one. Containers are something.
+     *
+     * @return void
+     */
+    public function test_empty_map_is_no_answer(): void {
+        $this->resetAfterTest();
+        $question = $this->question();
+        $draw = get_string('pleasedrawmap', 'qtype_vimipad');
+        $invalid = get_string('invalidmap', 'qtype_vimipad');
+        foreach (['', ' ', $this->map([]), '{"profile":"conceptmap"}'] as $answer) {
+            $this->assertFalse($question->is_complete_response(['answer' => $answer]), $answer);
+            $this->assertFalse($question->is_gradable_response(['answer' => $answer]), $answer);
+            $this->assertSame($draw, $question->get_validation_error(['answer' => $answer]), $answer);
+        }
+        foreach (['{}', '[]', '{"profile":"conceptmap","nodes":"x"}'] as $answer) {
+            $this->assertSame($invalid, $question->get_validation_error(['answer' => $answer]), $answer);
+        }
+        $group = '{"profile":"conceptmap","nodes":[],"containers":[{"stableid":"c1","type":"group","label":"A"}]}';
+        $this->assertTrue($question->is_complete_response(['answer' => $group]));
+    }
+
+    /**
      * A map from another diagram profile is refused.
      *
      * @return void

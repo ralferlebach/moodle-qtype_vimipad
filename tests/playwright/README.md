@@ -1,7 +1,7 @@
 # qtype_vimipad — Playwright user-story tests
 
 Browser end-to-end tests that walk the real UI for each user role (Teacher,
-Student) as specified in the family-wide `ViMi_User_Stories.md`. **Every run
+Student). The comments in `stories.spec.ts` say what each story is about. **Every run
 records a video** — success as well as failure — so the HTML report shows real
 usage rather than a bare pass/fail list.
 
@@ -48,6 +48,14 @@ no test runs.
 For a release-candidate run, either merge the matching mod_vimipad first, or pin
 `VIMIPAD_REF` (workflow input or the `VIMIPAD_REF` variable) to a tag/SHA that
 provides the required build.
+
+## Every map looks the same everywhere (reference.spec.ts)
+
+The maps, what has to be seen and the comparison are those of mod_vimipad, in `tests/fixtures/representation/`.
+
+| Story | Checks |
+|---|---|
+| M1 | 20 answers in an attempt that is resumed, tidied up and taken back, and all of them on one page in the review |
 
 ## Accessibility (a11y.spec.ts)
 
