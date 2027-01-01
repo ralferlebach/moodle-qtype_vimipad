@@ -278,6 +278,59 @@ test.describe('qtype_vimipad - from the attempt to the mark', () => {
         await expect(page.getByRole('group', {name: /Add concept/i})).toHaveCount(0);
     });
 
+    // S7: a copy belongs to the container of its original, here as in the activity. Where there is no room, nothing
+    // gets into the answer.
+    test('S7 - a copy stays in the container of its original, or there is none', async ({page}) => {
+        await openAttempt(page, env.other);
+        const value = page.locator('input[type="hidden"][name$="_answer"]');
+        const nodes = (label: string) => page.locator('.vimipad-canvas-node', {hasText: label});
+        const box = (x: number, y: number, w: number, h: number): string => JSON.stringify({x, y, w, h});
+        const map = {
+            profile: 'conceptmap', revision: 1, relations: [],
+            nodes: [
+                {stableid: 'node_000000000001', type: 'concept', label: 'Tight', metadatajson: '{"locked":true}'},
+                {stableid: 'node_000000000002', type: 'concept', label: 'Roomy', metadatajson: ''},
+            ],
+            containers: [
+                {stableid: 'cont_000000000001', type: 'group', label: '', geometryjson: box(930, 560, 140, 80), metadatajson: ''},
+                {stableid: 'cont_000000000002', type: 'group', label: 'Large', geometryjson: box(1150, 400, 400, 400), metadatajson: ''},
+            ],
+            layoutjson: '{"v":1,"pos":{"node_000000000001":{"x":1000,"y":600},"node_000000000002":{"x":1350,"y":600}},"size":{}}',
+        };
+        // Drawn by somebody earlier: stored with the answer, and opened again.
+        await value.evaluate((input, json) => { (input as HTMLInputElement).value = json; }, JSON.stringify(map));
+        await page.getByRole('button', {name: 'Finish attempt ...'}).click();
+        await expect(page.getByRole('cell', {name: 'Answer saved'})).toBeVisible();
+        await page.getByRole('button', {name: 'Return to attempt'}).click();
+        await expect(nodes('Roomy')).toHaveCount(1, {timeout: 30_000});
+        const copy = async (label: string): Promise<void> => {
+            await nodes(label).first().click();
+            await page.locator('.vimipad-node-dock').getByRole('button', {name: 'Duplicate node'}).click();
+        };
+        const before = await value.inputValue();
+        await copy('Tight');
+        await expect(page.locator('.alert-danger')).toContainText('There is no room for a copy of “Tight” in its container');
+        await expect(nodes('Tight')).toHaveCount(1);
+        expect(await value.inputValue()).toBe(before);
+        await expect(page.getByRole('button', {name: 'Undo', exact: true})).toBeDisabled();
+
+        // Another press on the same node soon after would open the text, so the other one is taken.
+        await copy('Roomy');
+        await expect(nodes('Roomy')).toHaveCount(2);
+        const places = () => nodes('Roomy').evaluateAll(all => all.map(one => one.getAttribute('transform')).sort());
+        const shown = await places();
+        for (const place of shown) {
+            const [x, y] = place!.match(/-?[\d.]+/g)!.map(Number);
+            expect(x > 1150 && x < 1550 && y > 400 && y < 800).toBe(true);
+        }
+        await page.getByRole('button', {name: 'Finish attempt ...'}).click();
+        await expect(page.getByRole('cell', {name: 'Answer saved'})).toBeVisible();
+        await page.getByRole('button', {name: 'Return to attempt'}).click();
+        await expect(nodes('Roomy')).toHaveCount(2, {timeout: 30_000});
+        expect(await places()).toEqual(shown);
+        await expect(nodes('Tight')).toHaveCount(1);
+    });
+
     // T4: the preview in the question bank has the same editor, turns read-only the same way and
     // does not give away the model solution on its own.
     test('T4 - the preview works like the quiz and is for teachers only', async ({browser}) => {
